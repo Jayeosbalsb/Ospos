@@ -8,7 +8,14 @@ import {
   AvatarFallback,
   AvatarImage,
 } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import {
   SidebarProvider,
   Sidebar,
@@ -54,12 +61,32 @@ const PageHeader = () => {
       <div className="flex items-center gap-4">
         {isMobile ? <SidebarTrigger /> : <Logo />}
       </div>
-      <div className="flex items-center gap-4">
-        <span>Welcome, Admin User</span>
-        <Avatar>
-          <AvatarFallback className="bg-primary-foreground text-primary">AU</AvatarFallback>
-        </Avatar>
-      </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <div className="flex items-center gap-4 cursor-pointer">
+            <span>Welcome, Admin User</span>
+            <Avatar>
+              <AvatarFallback className="bg-primary-foreground text-primary">AU</AvatarFallback>
+            </Avatar>
+          </div>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuLabel>My Account</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link href="#">
+              <User className="mr-2 h-4 w-4" />
+              <span>Edit Profile</span>
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/login">
+              <LogOut className="mr-2 h-4 w-4" />
+              <span>Logout</span>
+            </Link>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </header>
   )
 }
@@ -88,26 +115,6 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
             ))}
           </SidebarMenu>
         </SidebarContent>
-        <SidebarFooter className="mt-auto">
-           <SidebarMenu>
-              <SidebarMenuItem>
-                <Link href="#">
-                  <SidebarMenuButton tooltip="Edit Profile">
-                    <User />
-                    <span>Edit Profile</span>
-                  </SidebarMenuButton>
-                </Link>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                 <Link href="/login">
-                  <SidebarMenuButton tooltip="Logout">
-                    <LogOut />
-                    <span>Logout</span>
-                  </SidebarMenuButton>
-                 </Link>
-              </SidebarMenuItem>
-           </SidebarMenu>
-        </SidebarFooter>
       </Sidebar>
       <div className="flex flex-col w-full">
         <PageHeader />
