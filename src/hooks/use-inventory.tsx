@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
@@ -12,8 +13,8 @@ interface InventoryContextType {
 
 const InventoryContext = createContext<InventoryContextType | undefined>(undefined);
 
-export function InventoryProvider({ children, initialProducts }: { children: ReactNode, initialProducts: Product[] }) {
-  const [products, setProducts] = useState<Product[]>(initialProducts);
+export function InventoryProvider({ children }: { children: ReactNode }) {
+  const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -25,14 +26,13 @@ export function InventoryProvider({ children, initialProducts }: { children: Rea
         setProducts(data);
       } catch (error) {
         console.error("Failed to fetch products:", error);
-        // Fallback to initial products if API fails
-        setProducts(initialProducts);
+        setProducts([]);
       } finally {
         setLoading(false);
       }
     }
     fetchProducts();
-  }, [initialProducts]);
+  }, []);
 
 
   const addProduct = (product: Omit<Product, 'id'|'sku'>) => {

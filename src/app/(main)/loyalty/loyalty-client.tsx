@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -11,10 +12,7 @@ import {
 } from '@/components/ui/table';
 import {
   Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription
+  CardContent
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -23,13 +21,12 @@ import {
     DialogHeader,
     DialogTitle,
     DialogDescription,
-    DialogFooter,
   } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Gift } from 'lucide-react';
-import type { Customer } from '@/lib/types';
+import { Gift, Loader2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
+import { useCustomers } from '@/hooks/use-customers';
 
 const rewards = [
     { id: 'reward-1', name: 'Free Coffee', points: 100 },
@@ -37,8 +34,8 @@ const rewards = [
     { id: 'reward-3', name: '20% Off Next Purchase', points: 1000 },
 ];
 
-export default function LoyaltyClient({ initialCustomers }: { initialCustomers: Customer[] }) {
-  const [customers, setCustomers] = useState<Customer[]>(initialCustomers);
+export default function LoyaltyClient() {
+  const { customers, updateCustomer, loading } = useCustomers();
   const [isRewardsOpen, setRewardsOpen] = useState(false);
   const { toast } = useToast();
 
@@ -49,22 +46,20 @@ export default function LoyaltyClient({ initialCustomers }: { initialCustomers: 
         return;
     }
     
-    const customerIndex = customers.findIndex(c => c.id === customerId);
+    const customer = customers.find(c => c.id === customerId);
 
-    if (customerIndex === -1) {
+    if (!customer) {
         toast({ title: "Error", description: "Customer not found.", variant: "destructive" });
         return;
     }
 
-    const customer = customers[customerIndex];
     if (customer.points < rewardPoints) {
         toast({ title: "Error", description: "Not enough points.", variant: "destructive" });
         return;
     }
     
-    const updatedCustomers = [...customers];
-    updatedCustomers[customerIndex] = { ...customer, points: customer.points - rewardPoints };
-    setCustomers(updatedCustomers);
+    const updatedCustomer = { ...customer, points: customer.points - rewardPoints };
+    updateCustomer(updatedCustomer);
     
     toast({ title: "Success", description: `Redeemed reward for ${customer.name}.` });
     setRewardsOpen(false);
@@ -92,7 +87,14 @@ export default function LoyaltyClient({ initialCustomers }: { initialCustomers: 
               </TableRow>
             </TableHeader>
             <TableBody>
-              {customers.map((customer) => (
+              {loading ? (
+                 <TableRow>
+                    <TableCell colSpan={3} className="h-24 text-center">
+                        <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
+                        <p className="mt-2">Loading customers...</p>
+                    </TableCell>
+                </TableRow>
+              ) : customers.map((customer) => (
                 <TableRow key={customer.id}>
                   <TableCell className="font-mono">{customer.id}</TableCell>
                   <TableCell className="font-medium">{customer.name}</TableCell>

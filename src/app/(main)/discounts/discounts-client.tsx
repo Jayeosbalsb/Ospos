@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -35,11 +36,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { MoreHorizontal, PlusCircle } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Loader2 } from 'lucide-react';
 import type { Discount } from '@/lib/types';
+import { useDiscounts } from '@/hooks/use-discounts';
 
-export default function DiscountsClient({ initialDiscounts }: { initialDiscounts: Discount[] }) {
-  const [discounts, setDiscounts] = useState<Discount[]>(initialDiscounts);
+export default function DiscountsClient() {
+  const { discounts, addDiscount, updateDiscount, loading } = useDiscounts();
   const [isFormOpen, setFormOpen] = useState(false);
   const [editingDiscount, setEditingDiscount] = useState<Discount | null>(null);
 
@@ -51,8 +53,7 @@ export default function DiscountsClient({ initialDiscounts }: { initialDiscounts
   const handleSave = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const newDiscount: Discount = {
-      id: editingDiscount ? editingDiscount.id : `disc-${Date.now()}`,
+    const discountData = {
       code: formData.get('code') as string,
       type: formData.get('type') as 'percentage' | 'fixed',
       value: Number(formData.get('value')),
@@ -60,9 +61,9 @@ export default function DiscountsClient({ initialDiscounts }: { initialDiscounts
     };
 
     if (editingDiscount) {
-      setDiscounts(discounts.map(d => (d.id === newDiscount.id ? newDiscount : d)));
+      updateDiscount({ ...editingDiscount, ...discountData });
     } else {
-      setDiscounts([...discounts, newDiscount]);
+      addDiscount(discountData);
     }
     setFormOpen(false);
     setEditingDiscount(null);
@@ -92,7 +93,14 @@ export default function DiscountsClient({ initialDiscounts }: { initialDiscounts
               </TableRow>
             </TableHeader>
             <TableBody>
-              {discounts.map((discount) => (
+              {loading ? (
+                <TableRow>
+                    <TableCell colSpan={5} className="h-24 text-center">
+                        <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
+                        <p className="mt-2">Loading discounts...</p>
+                    </TableCell>
+                </TableRow>
+              ) : discounts.map((discount) => (
                 <TableRow key={discount.id}>
                   <TableCell className="font-medium">{discount.code}</TableCell>
                   <TableCell className="capitalize">{discount.type}</TableCell>

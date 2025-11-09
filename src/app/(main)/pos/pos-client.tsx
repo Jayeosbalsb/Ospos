@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -14,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Receipt } from './receipt';
 import { useInventory } from '@/hooks/use-inventory';
 import { useTransactions } from '@/hooks/use-transactions';
+import { useDiscounts } from '@/hooks/use-discounts';
 import {
   Select,
   SelectContent,
@@ -21,7 +23,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { discounts } from '@/lib/data';
 
 const ProductCard = ({ product, onAddToCart }: { product: Product, onAddToCart: (product: Product) => void }) => {
   const productImage = PlaceHolderImages.find(p => p.id === product.id);
@@ -48,6 +49,7 @@ const ProductCard = ({ product, onAddToCart }: { product: Product, onAddToCart: 
 
 const Cart = ({ onCheckout, selectedDiscount, onDiscountChange, isProcessing }: { onCheckout: (receiptData: { items: CartItem[], subtotal: number, tax: number, total: number, transactionId: string, discount?: Discount, discountAmount?: number }) => void, selectedDiscount: string, onDiscountChange: (discountId: string) => void, isProcessing: boolean }) => {
     const { state, dispatch } = useCart();
+    const { discounts } = useDiscounts();
     const { toast } = useToast();
     
     const subtotal = state.items.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
@@ -86,7 +88,7 @@ const Cart = ({ onCheckout, selectedDiscount, onDiscountChange, isProcessing }: 
             subtotal, 
             tax, 
             total,
-            transactionId: `txn-${Date.now()}`, // This will be replaced by the server-generated ID
+            transactionId: `txn-${Date.now()}`,
             discount: appliedDiscount,
             discountAmount,
         });
@@ -212,13 +214,10 @@ export default function PosClient() {
 
   const handleCheckout = async (data: { items: CartItem[], subtotal: number, tax: number, total: number, transactionId: string, discount?: Discount, discountAmount?: number }) => {
     setIsProcessing(true);
-    // 1. Deduct stock
-    // This should ideally happen in a single transaction on the backend
     data.items.forEach(item => {
       deductStock(item.product.id, item.quantity);
     });
 
-    // 2. Create new transaction record
     const newTransaction: Omit<Transaction, 'id' | 'date'> = {
         customerName: 'Walk-in Customer', // Placeholder
         total: data.total,
@@ -229,9 +228,7 @@ export default function PosClient() {
     }
     await addTransaction(newTransaction);
     
-    // 3. Show receipt
-    // In a real app, you might want to use the ID from the server response
-    setReceiptData(data);
+    setReceiptData({...data, transactionId: `txn-${Date.now()}`});
     setShowReceipt(true);
     setIsProcessing(false);
   };

@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -16,7 +17,7 @@ import {
 } from '@/components/ui/table';
 import { useTransactions } from '@/hooks/use-transactions';
 import { useInventory } from '@/hooks/use-inventory';
-import { customers } from '@/lib/data';
+import { useCustomers } from '@/hooks/use-customers';
 import { Boxes, ShoppingCart, Percent, BarChart, Users, Package, AlertTriangle, TrendingUp, DollarSign } from 'lucide-react';
 import { Bar, BarChart as RechartsBarChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import { useState, useEffect } from 'react';
@@ -66,6 +67,7 @@ const MetricCard = ({ title, value, icon: Icon, color }: { title: string, value:
 export function MetricCards() {
   const { transactions } = useTransactions();
   const { products } = useInventory();
+  const { customers } = useCustomers();
   const [todaysSales, setTodaysSales] = useState(0);
 
   useEffect(() => {

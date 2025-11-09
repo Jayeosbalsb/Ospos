@@ -3,7 +3,8 @@ import MainLayout from "./main-layout"
 import { CartProvider } from '@/hooks/use-cart';
 import { InventoryProvider } from '@/hooks/use-inventory.tsx';
 import { TransactionsProvider } from "@/hooks/use-transactions.tsx";
-import { products } from '@/lib/data';
+import { CustomersProvider } from "@/hooks/use-customers";
+import { DiscountsProvider } from "@/hooks/use-discounts";
 
 export default function AppLayout({
     children,
@@ -12,12 +13,16 @@ export default function AppLayout({
 }) {
     return (
         <TransactionsProvider>
-            <InventoryProvider initialProducts={products}>
-                <CartProvider>
-                    <MainLayout>
-                        {children}
-                    </MainLayout>
-                </CartProvider>
+            <InventoryProvider>
+                <CustomersProvider>
+                    <DiscountsProvider>
+                        <CartProvider>
+                            <MainLayout>
+                                {children}
+                            </MainLayout>
+                        </CartProvider>
+                    </DiscountsProvider>
+                </CustomersProvider>
             </InventoryProvider>
         </TransactionsProvider>
     )
