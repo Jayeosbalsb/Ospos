@@ -16,11 +16,11 @@ export const products: Product[] = [
 ];
 
 export const transactions: Transaction[] = [
-  { id: 'txn-1', date: '2024-07-28', customerName: 'Alice Johnson', total: 195.0, status: 'Completed', items: [{ productId: 'prod-1', quantity: 1 }, { productId: 'prod-2', quantity: 1 }] },
-  { id: 'txn-2', date: '2024-07-28', customerName: 'Bob Williams', total: 450.0, status: 'Completed', items: [{ productId: 'prod-3', quantity: 1 }] },
-  { id: 'txn-3', date: '2024-07-27', customerName: 'Charlie Brown', total: 275.0, status: 'Completed', items: [{ productId: 'prod-4', quantity: 1 }, { productId: 'prod-7', quantity: 1 }] },
-  { id: 'txn-4', date: '2024-07-26', customerName: 'Diana Prince', total: 410.0, status: 'Pending', items: [{ productId: 'prod-6', quantity: 1 }, { productId: 'prod-5', quantity: 1 }] },
-  { id: 'txn-5', date: '2024-07-25', customerName: 'Ethan Hunt', total: 60.0, status: 'Cancelled', items: [{ productId: 'prod-8', quantity: 1 }] },
+  { id: 'txn-1', date: '2024-07-28', customerName: 'Alice Johnson', total: 195.0, status: 'Completed', items: [{ productId: 'prod-1', quantity: 1, price: 75, name: 'Ergonomic Mouse' }, { productId: 'prod-2', quantity: 1, price: 120, name: 'Mechanical Keyboard' }] },
+  { id: 'txn-2', date: '2024-07-28', customerName: 'Bob Williams', total: 450.0, status: 'Completed', items: [{ productId: 'prod-3', quantity: 1, price: 450, name: '4K 27" Monitor' }] },
+  { id: 'txn-3', date: '2024-07-27', customerName: 'Charlie Brown', total: 275.0, status: 'Completed', items: [{ productId: 'prod-4', quantity: 1, price: 250, name: 'Noise-Cancelling Headphones' }, { productId: 'prod-7', quantity: 1, price: 25, name: 'World Map Desk Mat' }] },
+  { id: 'txn-4', date: '2024-07-26', customerName: 'Diana Prince', total: 410.0, status: 'Pending', items: [{ productId: 'prod-6', quantity: 1, price: 350, name: 'Adjustable Office Chair' }, { productId: 'prod-5', quantity: 1, price: 45, name: 'USB-C Hub' }] },
+  { id: 'txn-5', date: '2024-07-25', customerName: 'Ethan Hunt', total: 60.0, status: 'Cancelled', items: [{ productId: 'prod-8', quantity: 1, price: 60, name: '1080p Webcam' }] },
 ];
 
 export const customers: Customer[] = [

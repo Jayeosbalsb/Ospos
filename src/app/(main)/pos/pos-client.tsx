@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useCart } from '@/hooks/use-cart';
-import type { Product, CartItem } from '@/lib/types';
+import type { Product, CartItem, Transaction } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
@@ -12,13 +12,13 @@ import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useToast } from "@/hooks/use-toast";
 import { Receipt } from './receipt';
+import { transactions as initialTransactions } from '@/lib/data';
 
-const ProductCard = ({ product }: { product: Product }) => {
-  const { dispatch } = useCart();
+const ProductCard = ({ product, onAddToCart }: { product: Product, onAddToCart: (product: Product) => void }) => {
   const productImage = PlaceHolderImages.find(p => p.id === product.id);
 
   return (
-    <Card className="overflow-hidden cursor-pointer hover:border-primary transition-colors" onClick={() => dispatch({ type: 'ADD_ITEM', payload: product })}>
+    <Card className="overflow-hidden cursor-pointer hover:border-primary transition-colors" onClick={() => onAddToCart(product)}>
       <div className="relative aspect-[4/3] w-full">
         <Image
           src={productImage?.imageUrl || 'https://picsum.photos/seed/placeholder/400/300'}
@@ -36,12 +36,10 @@ const ProductCard = ({ product }: { product: Product }) => {
   );
 };
 
-const Cart = () => {
+const Cart = ({ onCheckout }: { onCheckout: (receiptData: { items: CartItem[], subtotal: number, tax: number, total: number, transactionId: string }) => void }) => {
     const { state, dispatch } = useCart();
     const { toast } = useToast();
-    const [showReceipt, setShowReceipt] = useState(false);
-    const [receiptData, setReceiptData] = useState<{items: CartItem[], subtotal: number, tax: number, total: number} | null>(null);
-
+    
     const subtotal = state.items.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
     const tax = subtotal * 0.08;
     const total = subtotal + tax;
@@ -56,18 +54,16 @@ const Cart = () => {
             return;
         }
         
-        setReceiptData({ items: state.items, subtotal, tax, total });
-        setShowReceipt(true);
+        onCheckout({ 
+            items: state.items, 
+            subtotal, 
+            tax, 
+            total,
+            transactionId: `txn-${Date.now()}`
+        });
     };
-    
-    const handleNewOrder = () => {
-        setShowReceipt(false);
-        setReceiptData(null);
-        dispatch({ type: 'CLEAR_CART' });
-    }
 
   return (
-    <>
       <Card className="flex flex-col h-full">
         <CardHeader>
           <CardTitle>Current Order</CardTitle>
@@ -98,7 +94,7 @@ const Cart = () => {
                         variant="outline"
                         size="icon"
                         className="h-6 w-6"
-                        onClick={() => dispatch({ type: 'UPDATE_QUANTITY', payload: { productId: item.product.id, quantity: item.quantity + 1 } })}
+                        onClick={() => dispatch({ type: 'ADD_ITEM', payload: item.product })}
                       >
                         <Plus className="h-3 w-3" />
                       </Button>
@@ -135,6 +131,85 @@ const Cart = () => {
           </CardFooter>
         )}
       </Card>
+  );
+};
+
+export default function PosClient({ allProducts }: { allProducts: Product[] }) {
+  const [products, setProducts] = useState<Product[]>(allProducts);
+  const [transactions, setTransactions] = useState<Transaction[]>(initialTransactions);
+  const { dispatch } = useCart();
+
+  const [showReceipt, setShowReceipt] = useState(false);
+  const [receiptData, setReceiptData] = useState<{items: CartItem[], subtotal: number, tax: number, total: number, transactionId: string} | null>(null);
+
+  const handleAddToCart = (product: Product) => {
+    if (product.stock > 0) {
+      dispatch({ type: 'ADD_ITEM', payload: product });
+    } else {
+        useToast().toast({
+            title: "Out of Stock",
+            description: `${product.name} is currently unavailable.`,
+            variant: "destructive",
+        })
+    }
+  }
+
+  const handleCheckout = (data: { items: CartItem[], subtotal: number, tax: number, total: number, transactionId: string }) => {
+    // 1. Deduct stock
+    const newProducts = [...products];
+    data.items.forEach(item => {
+      const productIndex = newProducts.findIndex(p => p.id === item.product.id);
+      if (productIndex !== -1) {
+        newProducts[productIndex].stock -= item.quantity;
+      }
+    });
+    setProducts(newProducts);
+
+    // 2. Create new transaction record
+    const newTransaction: Transaction = {
+        id: data.transactionId,
+        date: new Date().toISOString().split('T')[0],
+        customerName: 'Walk-in Customer', // Placeholder
+        total: data.total,
+        status: 'Completed',
+        items: data.items.map(i => ({ productId: i.product.id, quantity: i.quantity, price: i.product.price, name: i.product.name }))
+    }
+    setTransactions(prev => [...prev, newTransaction]);
+    
+    // 3. Show receipt
+    setReceiptData(data);
+    setShowReceipt(true);
+  };
+  
+  const handleNewOrder = () => {
+      setShowReceipt(false);
+      setReceiptData(null);
+      dispatch({ type: 'CLEAR_CART' });
+  }
+
+  return (
+    <>
+      <div className="grid lg:grid-cols-3 gap-6 h-[calc(100vh-10rem)]">
+        <div className="lg:col-span-2">
+          <Card className="h-full">
+            <CardHeader>
+              <CardTitle>Products</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ScrollArea className="h-[calc(100vh-16rem)]">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 pr-4">
+                  {products.map(product => (
+                    <ProductCard key={product.id} product={product} onAddToCart={handleAddToCart}/>
+                  ))}
+                </div>
+              </ScrollArea>
+            </CardContent>
+          </Card>
+        </div>
+        <div className="lg:col-span-1">
+          <Cart onCheckout={handleCheckout} />
+        </div>
+      </div>
       {receiptData && (
         <Receipt 
             isOpen={showReceipt} 
@@ -144,31 +219,5 @@ const Cart = () => {
         />
       )}
     </>
-  );
-};
-
-export default function PosClient({ allProducts }: { allProducts: Product[] }) {
-  return (
-    <div className="grid lg:grid-cols-3 gap-6 h-[calc(100vh-10rem)]">
-      <div className="lg:col-span-2">
-        <Card className="h-full">
-          <CardHeader>
-            <CardTitle>Products</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ScrollArea className="h-[calc(100vh-16rem)]">
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 pr-4">
-                {allProducts.map(product => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
-            </ScrollArea>
-          </CardContent>
-        </Card>
-      </div>
-      <div className="lg:col-span-1">
-        <Cart />
-      </div>
-    </div>
   );
 }

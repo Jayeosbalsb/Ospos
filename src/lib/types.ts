@@ -12,13 +12,20 @@ export type CartItem = {
   quantity: number;
 };
 
+export type TransactionItem = {
+  productId: string;
+  quantity: number;
+  price: number;
+  name: string;
+}
+
 export type Transaction = {
   id: string;
   date: string;
   customerName: string;
   total: number;
   status: 'Completed' | 'Pending' | 'Cancelled';
-  items: { productId: string; quantity: number }[];
+  items: TransactionItem[];
 };
 
 export type Customer = {

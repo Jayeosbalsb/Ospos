@@ -27,6 +27,10 @@ function cartReducer(state: CartState, action: CartAction): CartState {
     case 'ADD_ITEM':
       const existingItem = state.items.find(item => item.product.id === action.payload.id);
       if (existingItem) {
+        // Prevent adding more than available in stock
+        if (existingItem.quantity >= existingItem.product.stock) {
+            return state;
+        }
         return {
           ...state,
           items: state.items.map(item =>
@@ -35,6 +39,10 @@ function cartReducer(state: CartState, action: CartAction): CartState {
               : item
           ),
         };
+      }
+       // Prevent adding if stock is 0
+      if (action.payload.stock === 0) {
+        return state;
       }
       return {
         ...state,
@@ -46,6 +54,11 @@ function cartReducer(state: CartState, action: CartAction): CartState {
         items: state.items.filter(item => item.product.id !== action.payload),
       };
     case 'UPDATE_QUANTITY':
+      const itemToUpdate = state.items.find(item => item.product.id === action.payload.productId);
+      if (itemToUpdate && action.payload.quantity > itemToUpdate.product.stock) {
+        // Don't allow quantity to exceed stock
+        return state;
+      }
       return {
         ...state,
         items: state.items.map(item =>

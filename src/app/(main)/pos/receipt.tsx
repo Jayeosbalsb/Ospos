@@ -20,9 +20,10 @@ interface ReceiptProps {
   subtotal: number;
   tax: number;
   total: number;
+  transactionId: string;
 }
 
-export function Receipt({ isOpen, onClose, onNewOrder, items, subtotal, tax, total }: ReceiptProps) {
+export function Receipt({ isOpen, onClose, onNewOrder, items, subtotal, tax, total, transactionId }: ReceiptProps) {
   
   const handlePrint = () => {
     // This is a placeholder for a real print function
@@ -32,23 +33,26 @@ export function Receipt({ isOpen, onClose, onNewOrder, items, subtotal, tax, tot
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-sm bg-white text-black">
-        <DialogHeader className="items-center">
-          <Logo />
-          <DialogTitle className="text-center">Thank You!</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-2 text-sm">
-          <div className="text-center text-muted-foreground">
+        <DialogHeader className="items-center text-center pt-4">
+          <div className="scale-75">
+            <Logo />
+          </div>
+          <DialogTitle className="text-lg font-semibold">Thank You!</DialogTitle>
+          <div className="text-xs text-gray-500">
             <p>123 Market St, San Francisco, CA</p>
             <p>{new Date().toLocaleString()}</p>
+            <p>Transaction ID: {transactionId}</p>
           </div>
+        </DialogHeader>
+        <div className="space-y-2 text-sm px-2">
           <Separator className="my-2 bg-gray-300"/>
           {items.map(item => (
-            <div key={item.product.id} className="flex justify-between">
-              <div>
-                <p>{item.product.name}</p>
-                <p className="text-muted-foreground">Qty: {item.quantity}</p>
-              </div>
-              <p>${(item.product.price * item.quantity).toFixed(2)}</p>
+            <div key={item.product.id} className="grid grid-cols-3 gap-2">
+                <div className="col-span-2">
+                    <p>{item.product.name}</p>
+                    <p className="text-gray-500">Qty: {item.quantity}</p>
+                </div>
+                <p className="text-right">${(item.product.price * item.quantity).toFixed(2)}</p>
             </div>
           ))}
           <Separator className="my-2 bg-gray-300"/>
@@ -68,11 +72,11 @@ export function Receipt({ isOpen, onClose, onNewOrder, items, subtotal, tax, tot
             <p>${total.toFixed(2)}</p>
           </div>
         </div>
-        <DialogFooter className="gap-2 sm:justify-center">
-          <Button type="button" variant="outline" onClick={handlePrint}>
+        <DialogFooter className="gap-2 sm:justify-center pt-4">
+          <Button type="button" variant="outline" onClick={handlePrint} className="text-black border-gray-400 hover:bg-gray-100">
             Print Receipt
           </Button>
-          <Button type="button" onClick={onNewOrder}>New Order</Button>
+          <Button type="button" onClick={onNewOrder} className="bg-blue-600 hover:bg-blue-700 text-white">New Order</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
