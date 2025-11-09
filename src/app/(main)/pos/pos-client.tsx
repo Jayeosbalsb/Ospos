@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Plus, Minus, X, Trash2 } from 'lucide-react';
+import { Plus, Minus, X, Trash2, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useToast } from "@/hooks/use-toast";
@@ -46,7 +46,7 @@ const ProductCard = ({ product, onAddToCart }: { product: Product, onAddToCart: 
   );
 };
 
-const Cart = ({ onCheckout, selectedDiscount, onDiscountChange }: { onCheckout: (receiptData: { items: CartItem[], subtotal: number, tax: number, total: number, transactionId: string, discount?: Discount, discountAmount?: number }) => void, selectedDiscount: string, onDiscountChange: (discountId: string) => void }) => {
+const Cart = ({ onCheckout, selectedDiscount, onDiscountChange, isProcessing }: { onCheckout: (receiptData: { items: CartItem[], subtotal: number, tax: number, total: number, transactionId: string, discount?: Discount, discountAmount?: number }) => void, selectedDiscount: string, onDiscountChange: (discountId: string) => void, isProcessing: boolean }) => {
     const { state, dispatch } = useCart();
     const { toast } = useToast();
     
@@ -86,7 +86,7 @@ const Cart = ({ onCheckout, selectedDiscount, onDiscountChange }: { onCheckout: 
             subtotal, 
             tax, 
             total,
-            transactionId: `txn-${Date.now()}`,
+            transactionId: `txn-${Date.now()}`, // This will be replaced by the server-generated ID
             discount: appliedDiscount,
             discountAmount,
         });
@@ -170,8 +170,11 @@ const Cart = ({ onCheckout, selectedDiscount, onDiscountChange }: { onCheckout: 
               <span>${total.toFixed(2)}</span>
             </div>
             <div className="flex gap-2 mt-4">
-              <Button variant="outline" className="w-full" onClick={() => dispatch({ type: 'CLEAR_CART' })}><Trash2 className="mr-2 h-4 w-4"/>Clear</Button>
-              <Button className="w-full bg-accent hover:bg-accent/90" onClick={handleCheckout}>Charge</Button>
+              <Button variant="outline" className="w-full" onClick={() => dispatch({ type: 'CLEAR_CART' })} disabled={isProcessing}><Trash2 className="mr-2 h-4 w-4"/>Clear</Button>
+              <Button className="w-full bg-accent hover:bg-accent/90" onClick={handleCheckout} disabled={isProcessing}>
+                {isProcessing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Charge
+              </Button>
             </div>
           </CardFooter>
         )}
@@ -189,6 +192,7 @@ export default function PosClient() {
   const [receiptData, setReceiptData] = useState<{items: CartItem[], subtotal: number, tax: number, total: number, transactionId: string, discount?: Discount, discountAmount?: number} | null>(null);
   const [selectedDiscount, setSelectedDiscount] = useState('none');
   const [isClient, setIsClient] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
@@ -206,16 +210,16 @@ export default function PosClient() {
     }
   }
 
-  const handleCheckout = (data: { items: CartItem[], subtotal: number, tax: number, total: number, transactionId: string, discount?: Discount, discountAmount?: number }) => {
+  const handleCheckout = async (data: { items: CartItem[], subtotal: number, tax: number, total: number, transactionId: string, discount?: Discount, discountAmount?: number }) => {
+    setIsProcessing(true);
     // 1. Deduct stock
+    // This should ideally happen in a single transaction on the backend
     data.items.forEach(item => {
       deductStock(item.product.id, item.quantity);
     });
 
     // 2. Create new transaction record
-    const newTransaction: Transaction = {
-        id: data.transactionId,
-        date: new Date().toISOString().split('T')[0],
+    const newTransaction: Omit<Transaction, 'id' | 'date'> = {
         customerName: 'Walk-in Customer', // Placeholder
         total: data.total,
         status: 'Completed',
@@ -223,11 +227,13 @@ export default function PosClient() {
         discountCode: data.discount?.code,
         discountAmount: data.discountAmount,
     }
-    addTransaction(newTransaction);
+    await addTransaction(newTransaction);
     
     // 3. Show receipt
+    // In a real app, you might want to use the ID from the server response
     setReceiptData(data);
     setShowReceipt(true);
+    setIsProcessing(false);
   };
   
   const handleNewOrder = () => {
@@ -265,7 +271,7 @@ export default function PosClient() {
           </Card>
         </div>
         <div className="lg:col-span-1">
-          <Cart onCheckout={handleCheckout} selectedDiscount={selectedDiscount} onDiscountChange={handleDiscountChange} />
+          <Cart onCheckout={handleCheckout} selectedDiscount={selectedDiscount} onDiscountChange={handleDiscountChange} isProcessing={isProcessing} />
         </div>
       </div>
       {receiptData && (
