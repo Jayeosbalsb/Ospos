@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useCart } from '@/hooks/use-cart';
 import type { Product, CartItem, Transaction, Discount } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -188,6 +188,11 @@ export default function PosClient() {
   const [showReceipt, setShowReceipt] = useState(false);
   const [receiptData, setReceiptData] = useState<{items: CartItem[], subtotal: number, tax: number, total: number, transactionId: string, discount?: Discount, discountAmount?: number} | null>(null);
   const [selectedDiscount, setSelectedDiscount] = useState('none');
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const handleAddToCart = (product: Product) => {
     if (product.stock > 0) {
@@ -234,6 +239,10 @@ export default function PosClient() {
 
   const handleDiscountChange = (discountId: string) => {
     setSelectedDiscount(discountId);
+  }
+
+  if (!isClient) {
+      return null;
   }
 
   return (

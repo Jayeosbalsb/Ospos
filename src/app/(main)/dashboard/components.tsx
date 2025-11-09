@@ -19,6 +19,7 @@ import { useInventory } from '@/hooks/use-inventory';
 import { customers } from '@/lib/data';
 import { Boxes, ShoppingCart, Percent, BarChart, Users, Package, AlertTriangle, TrendingUp, DollarSign } from 'lucide-react';
 import { Bar, BarChart as RechartsBarChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
+import { useState, useEffect } from 'react';
 
 
 const navCardItems = [
@@ -65,9 +66,17 @@ const MetricCard = ({ title, value, icon: Icon, color }: { title: string, value:
 export function MetricCards() {
   const { transactions } = useTransactions();
   const { products } = useInventory();
+  const [todaysSales, setTodaysSales] = useState(0);
+
+  useEffect(() => {
+    const today = new Date().toISOString().split('T')[0];
+    const salesToday = transactions
+      .filter(t => t.date === today && t.status === 'Completed')
+      .reduce((acc, t) => acc + t.total, 0);
+    setTodaysSales(salesToday);
+  }, [transactions]);
   
   const totalRevenue = transactions.reduce((acc, t) => t.status === 'Completed' ? acc + t.total : acc, 0);
-  const todaysSales = transactions.filter(t => t.date === new Date().toISOString().split('T')[0]).reduce((acc, t) => acc + t.total, 0);
   const newCustomers = customers.length;
   const totalProducts = products.length;
 
@@ -87,11 +96,16 @@ export function MetricCards() {
 
 export function SalesOverview() {
     const { transactions } = useTransactions();
-    const salesData = transactions.reduce((acc, t) => {
-        const day = new Date(t.date).toLocaleDateString('en-US', { weekday: 'short' });
-        acc[day] = (acc[day] || 0) + t.total;
-        return acc;
-    }, {} as Record<string, number>);
+    const [salesData, setSalesData] = useState<Record<string, number>>({});
+
+    useEffect(() => {
+        const data = transactions.reduce((acc, t) => {
+            const day = new Date(t.date).toLocaleDateString('en-US', { weekday: 'short' });
+            acc[day] = (acc[day] || 0) + t.total;
+            return acc;
+        }, {} as Record<string, number>);
+        setSalesData(data);
+    }, [transactions]);
 
     const chartData = Object.entries(salesData).map(([name, sales]) => ({ name, sales }));
     
@@ -140,19 +154,19 @@ export function RecentActivities() {
     const activities = [
         transactions.length > 0 && {
             title: 'New sale completed',
-            details: `Transaction #${transactions[0].id.substring(0,5)} - 15 mins ago`
+            details: `Transaction #${transactions[0].id.substring(0,5)}`
         },
         lowStockProduct && {
             title: 'Low stock alert',
-            details: `Product "${lowStockProduct.name}" - 1 hour ago`
+            details: `Product "${lowStockProduct.name}"`
         },
         {
             title: 'New discount created',
-            details: 'Summer Sale 15% - 2 hours ago'
+            details: 'Summer Sale 15%'
         },
         {
             title: 'Loyalty points redeemed',
-            details: 'Customer: John D. - 3 hours ago'
+            details: 'Customer: John D.'
         }
     ].filter(Boolean);
 
@@ -164,7 +178,7 @@ export function RecentActivities() {
             <CardContent>
                 <Table>
                     <TableBody>
-                        {activities.map((activity, index) => (
+                        {activities.slice(0, 4).map((activity, index) => (
                             <TableRow key={index} className={index < activities.length -1 ? 'border-b' : ''}>
                                 <TableCell className="p-3">
                                     <div className="font-medium">{activity?.title}</div>

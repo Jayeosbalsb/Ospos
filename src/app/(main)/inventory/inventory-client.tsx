@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -56,11 +55,10 @@ export default function InventoryClient() {
   const handleAddProduct = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const newProduct: Omit<Product, 'id'> = {
+    const newProduct: Omit<Product, 'id' | 'sku'> = {
         name: formData.get('name') as string,
         price: Number(formData.get('price')),
         stock: Number(formData.get('stock')),
-        sku: `SKU-${Date.now()}`,
         category: 'Uncategorized'
     };
     addProduct(newProduct);
