@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-import { products } from '@/lib/data';
 import mysql from 'mysql2/promise';
 
 // Example of how you would connect to your XAMPP MySQL database.
@@ -20,7 +19,6 @@ const dbConfig = {
 export async function GET(request: Request) {
   // --- DATABASE CONNECTION (START) ---
   // This is where you would put your database logic.
-  // For now, we are returning the mock data.
 
   try {
     // UNCOMMENT THE FOLLOWING LINES TO CONNECT TO YOUR DATABASE
@@ -31,15 +29,13 @@ export async function GET(request: Request) {
     return NextResponse.json(rows);
     
 
-    // Returning mock data for now.
-    // Replace this with your actual database call above.
-    // return NextResponse.json(products);
-
   } catch (error) {
     console.error('Database connection failed:', error);
     // In case of an error, return an appropriate response
+    // For now, we will return an empty array so the app doesn't crash.
+    // In a real app, you might want to return an error message.
     return NextResponse.json(
-      { message: "Internal Server Error - Could not connect to database." },
+      [],
       { status: 500 }
     );
   }
