@@ -26,6 +26,7 @@ export function DiscountsProvider({ children }: { children: ReactNode }) {
       setDiscounts(data);
     } catch (error) {
       console.error(error);
+      setDiscounts([]);
     } finally {
       setLoading(false);
     }
@@ -36,13 +37,13 @@ export function DiscountsProvider({ children }: { children: ReactNode }) {
   }, [fetchDiscounts]);
 
   const addDiscount = (discount: Omit<Discount, 'id'>) => {
-    // This should ideally call a POST endpoint
+    // This should ideally call a POST endpoint. Not implemented for this pass.
     const newDiscount = { ...discount, id: `disc-${Date.now()}` };
     setDiscounts(prev => [...prev, newDiscount]);
   };
   
   const updateDiscount = (updatedDiscount: Discount) => {
-    // This should ideally call a PATCH/PUT endpoint
+    // This should ideally call a PATCH/PUT endpoint. Not implemented for this pass.
     setDiscounts(prev => prev.map(d => d.id === updatedDiscount.id ? updatedDiscount : d));
   };
 

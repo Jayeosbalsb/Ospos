@@ -25,6 +25,7 @@ export function CustomersProvider({ children }: { children: ReactNode }) {
       setCustomers(data);
     } catch (error) {
       console.error(error);
+      setCustomers([]);
     } finally {
       setLoading(false);
     }
@@ -36,6 +37,8 @@ export function CustomersProvider({ children }: { children: ReactNode }) {
 
   const updateCustomer = async (updatedCustomer: Customer) => {
     // In a real app, this would be a POST/PATCH to /api/customers
+    // For now, we just update the local state.
+    // A full implementation would require a dedicated API endpoint.
     setCustomers(prev => prev.map(c => c.id === updatedCustomer.id ? updatedCustomer : c));
   };
 

@@ -1,11 +1,22 @@
 
 import { NextResponse } from 'next/server';
-import { discounts } from '@/lib/data';
+import mysql from 'mysql2/promise';
 
-// Note: This is a temporary in-memory store.
-// In a real application, connect to your database here.
+const dbConfig = {
+  host: 'localhost',
+  user: 'root',
+  password: '',
+  database: 'your_database_name'
+};
 
 export async function GET(request: Request) {
-  // In a real app, you would fetch from your MySQL database.
-  return NextResponse.json(discounts);
+  try {
+    const connection = await mysql.createConnection(dbConfig);
+    const [rows] = await connection.execute('SELECT * FROM discounts');
+    await connection.end();
+    return NextResponse.json(rows);
+  } catch (error) {
+    console.error('Database Error:', error);
+    return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
+  }
 }

@@ -5,7 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { useTransactions } from '@/hooks/use-transactions';
 import { useMemo } from 'react';
-import { categorySalesData as staticCategoryData } from '@/lib/data';
+import { useInventory } from '@/hooks/use-inventory';
+
 
 const chartConfig = {
   total: {
@@ -16,10 +17,12 @@ const chartConfig = {
   accessories: { label: "Accessories", color: "hsl(var(--chart-3))" },
   furniture: { label: "Furniture", color: "hsl(var(--chart-4))" },
   storage: { label: "Storage", color: "hsl(var(--chart-5))" },
+  uncategorized: { label: "Uncategorized", color: "hsl(var(--muted))" },
 };
 
 export default function ReportsClient() {
   const { transactions } = useTransactions();
+  const { products } = useInventory();
 
   const salesData = useMemo(() => {
     const monthlySales: { [key: string]: number } = {
@@ -37,8 +40,27 @@ export default function ReportsClient() {
     return Object.entries(monthlySales).map(([name, total]) => ({ name, total }));
   }, [transactions]);
   
-  // Note: Category data remains static for this example as product categories aren't in transactions.
-  const categoryData = staticCategoryData;
+  
+  const categoryData = useMemo(() => {
+    const salesByCategory: {[key: string]: number} = {};
+
+    transactions.forEach(transaction => {
+      if (transaction.status !== 'Completed') return;
+
+      transaction.items.forEach(item => {
+        const product = products.find(p => p.id === item.productId);
+        const category = product?.category.toLowerCase() || 'uncategorized';
+        salesByCategory[category] = (salesByCategory[category] || 0) + (item.price * item.quantity);
+      });
+    });
+
+    return Object.entries(salesByCategory).map(([name, value]) => ({
+      name: name.charAt(0).toUpperCase() + name.slice(1),
+      value,
+      fill: (chartConfig as any)[name]?.color || chartConfig.uncategorized.color,
+    }));
+
+  }, [transactions, products]);
 
   return (
     <div className="grid gap-6 md:grid-cols-2">
@@ -63,7 +85,7 @@ export default function ReportsClient() {
                   cursor={false}
                   content={<ChartTooltipContent indicator="dot" />}
                 />
-                <Bar dataKey="total" fill="var(--color-primary)" radius={4} />
+                <Bar dataKey="total" fill="hsl(var(--primary))" radius={4} />
               </BarChart>
             </ResponsiveContainer>
           </ChartContainer>
