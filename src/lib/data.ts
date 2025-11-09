@@ -39,19 +39,19 @@ export const discounts: Discount[] = [
 
 
 export const salesData = [
-    { name: 'Jan', total: Math.floor(Math.random() * 5000) + 1000 },
-    { name: 'Feb', total: Math.floor(Math.random() * 5000) + 1000 },
-    { name: 'Mar', total: Math.floor(Math.random() * 5000) + 1000 },
-    { name: 'Apr', total: Math.floor(Math.random() * 5000) + 1000 },
-    { name: 'May', total: Math.floor(Math.random() * 5000) + 1000 },
-    { name: 'Jun', total: Math.floor(Math.random() * 5000) + 1000 },
-    { name: 'Jul', total: Math.floor(Math.random() * 5000) + 1000 },
-    { name: 'Aug', total: Math.floor(Math.random() * 5000) + 1000 },
-    { name: 'Sep', total: Math.floor(Math.random() * 5000) + 1000 },
-    { name: 'Oct', total: Math.floor(Math.random() * 5000) + 1000 },
-    { name: 'Nov', total: Math.floor(Math.random() * 5000) + 1000 },
-    { name: 'Dec', total: Math.floor(Math.random() * 5000) + 1000 },
-  ];
+  { name: 'Jan', total: 4200 },
+  { name: 'Feb', total: 3800 },
+  { name: 'Mar', total: 5100 },
+  { name: 'Apr', total: 4500 },
+  { name: 'May', total: 5500 },
+  { name: 'Jun', total: 6200 },
+  { name: 'Jul', total: 5800 },
+  { name: 'Aug', total: 5900 },
+  { name: 'Sep', total: 5300 },
+  { name: 'Oct', total: 6500 },
+  { name: 'Nov', total: 6800 },
+  { name: 'Dec', total: 7200 },
+];
   
 export const categorySalesData = [
     { name: 'Electronics', value: 400, fill: 'var(--color-electronics)' },
