@@ -61,6 +61,7 @@ const PageHeader = () => {
     <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 bg-primary px-4 text-primary-foreground sm:px-6">
       <div className="flex items-center gap-4">
         {isMobile && <SidebarTrigger />}
+        <Logo part="sub" />
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -99,7 +100,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     <SidebarProvider>
       <Sidebar collapsible="icon" className="bg-sidebar text-sidebar-foreground">
         <SidebarHeader className='p-4'>
-            <Logo />
+            <Logo part="main" />
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
