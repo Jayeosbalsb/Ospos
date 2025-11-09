@@ -1,0 +1,158 @@
+'use client';
+
+import { useCart } from '@/hooks/use-cart';
+import type { Product } from '@/lib/types';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Plus, Minus, X, Trash2 } from 'lucide-react';
+import Image from 'next/image';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useToast } from "@/hooks/use-toast"
+
+const ProductCard = ({ product }: { product: Product }) => {
+  const { dispatch } = useCart();
+  const productImage = PlaceHolderImages.find(p => p.id === product.id);
+
+  return (
+    <Card className="overflow-hidden cursor-pointer hover:border-primary transition-colors" onClick={() => dispatch({ type: 'ADD_ITEM', payload: product })}>
+      <div className="relative aspect-[4/3] w-full">
+        <Image
+          src={productImage?.imageUrl || 'https://picsum.photos/seed/placeholder/400/300'}
+          alt={product.name}
+          fill
+          className="object-cover"
+          data-ai-hint={productImage?.imageHint || 'product photo'}
+        />
+      </div>
+      <CardHeader className="p-4">
+        <CardTitle className="text-base">{product.name}</CardTitle>
+        <CardDescription>${product.price.toFixed(2)}</CardDescription>
+      </CardHeader>
+    </Card>
+  );
+};
+
+const Cart = () => {
+    const { state, dispatch } = useCart();
+    const { toast } = useToast();
+
+    const subtotal = state.items.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
+    const tax = subtotal * 0.08;
+    const total = subtotal + tax;
+
+    const handleCheckout = () => {
+        if (state.items.length === 0) {
+            toast({
+                title: "Empty Cart",
+                description: "Please add items to the cart before checking out.",
+                variant: "destructive",
+            });
+            return;
+        }
+        // Here you would typically open a payment modal and process the transaction
+        toast({
+            title: "Checkout Successful",
+            description: `Total: $${total.toFixed(2)} has been charged.`,
+        });
+        dispatch({ type: 'CLEAR_CART' });
+    };
+
+  return (
+    <Card className="flex flex-col h-full">
+      <CardHeader>
+        <CardTitle>Current Order</CardTitle>
+      </CardHeader>
+      <ScrollArea className="flex-grow">
+        <CardContent>
+          {state.items.length === 0 ? (
+            <p className="text-center text-muted-foreground py-12">Your cart is empty.</p>
+          ) : (
+            <div className="space-y-4">
+              {state.items.map(item => (
+                <div key={item.product.id} className="flex items-center gap-4">
+                  <div className="flex-1">
+                    <p className="font-medium">{item.product.name}</p>
+                    <p className="text-sm text-muted-foreground">${item.product.price.toFixed(2)}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="h-6 w-6"
+                      onClick={() => dispatch({ type: 'UPDATE_QUANTITY', payload: { productId: item.product.id, quantity: item.quantity - 1 } })}
+                    >
+                      <Minus className="h-3 w-3" />
+                    </Button>
+                    <span>{item.quantity}</span>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="h-6 w-6"
+                      onClick={() => dispatch({ type: 'UPDATE_QUANTITY', payload: { productId: item.product.id, quantity: item.quantity + 1 } })}
+                    >
+                      <Plus className="h-3 w-3" />
+                    </Button>
+                  </div>
+                  <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => dispatch({ type: 'REMOVE_ITEM', payload: item.product.id })}>
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </ScrollArea>
+      {state.items.length > 0 && (
+        <CardFooter className="flex-col !items-stretch gap-2 pt-4">
+          <Separator />
+          <div className="flex justify-between text-sm">
+            <span>Subtotal</span>
+            <span>${subtotal.toFixed(2)}</span>
+          </div>
+          <div className="flex justify-between text-sm">
+            <span>Tax (8%)</span>
+            <span>${tax.toFixed(2)}</span>
+          </div>
+          <Separator />
+          <div className="flex justify-between font-semibold text-lg">
+            <span>Total</span>
+            <span>${total.toFixed(2)}</span>
+          </div>
+          <div className="flex gap-2 mt-4">
+            <Button variant="outline" className="w-full" onClick={() => dispatch({ type: 'CLEAR_CART' })}><Trash2 className="mr-2 h-4 w-4"/>Clear</Button>
+            <Button className="w-full bg-accent hover:bg-accent/90" onClick={handleCheckout}>Charge</Button>
+          </div>
+        </CardFooter>
+      )}
+    </Card>
+  );
+};
+
+export default function PosClient({ allProducts }: { allProducts: Product[] }) {
+  return (
+    <div className="grid lg:grid-cols-3 gap-6 h-[calc(100vh-10rem)]">
+      <div className="lg:col-span-2">
+        <Card className="h-full">
+          <CardHeader>
+            <CardTitle>Products</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ScrollArea className="h-[calc(100vh-16rem)]">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 pr-4">
+                {allProducts.map(product => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            </ScrollArea>
+          </CardContent>
+        </Card>
+      </div>
+      <div className="lg:col-span-1">
+        <Cart />
+      </div>
+    </div>
+  );
+}

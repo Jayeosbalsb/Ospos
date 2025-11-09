@@ -1,3 +1,76 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "prod-1",
+      "description": "A modern, wireless ergonomic mouse.",
+      "imageUrl": "https://images.unsplash.com/photo-1670013190339-dfdab1ce99d7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxlcmdvbm9taWMlMjBtb3VzZXxlbnwwfHx8fDE3NjI1ODc5MDJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "ergonomic mouse"
+    },
+    {
+      "id": "prod-2",
+      "description": "A mechanical keyboard with RGB lighting.",
+      "imageUrl": "https://images.unsplash.com/photo-1595225386386-79c3543adbd9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxtZWNoYW5pY2FsJTIwa2V5Ym9hcmR8ZW58MHx8fHwxNzYyNTk3ODg1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mechanical keyboard"
+    },
+    {
+      "id": "prod-3",
+      "description": "A 27-inch 4K UHD monitor.",
+      "imageUrl": "https://images.unsplash.com/photo-1675151638946-9fbe1c8b55d1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHw0ayUyMG1vbml0b3J8ZW58MHx8fHwxNzYyNTg3OTAyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "4k monitor"
+    },
+    {
+      "id": "prod-4",
+      "description": "A pair of noise-cancelling headphones.",
+      "imageUrl": "https://images.unsplash.com/photo-1612478120679-5b7412e15f84?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxub2lzZS1jYW5jZWxsaW5nJTIwaGVhZHBob25lc3xlbnwwfHx8fDE3NjI1Mzc1NDh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "noise-cancelling headphones"
+    },
+    {
+      "id": "prod-5",
+      "description": "A high-speed USB-C hub with multiple ports.",
+      "imageUrl": "https://images.unsplash.com/photo-1760462787555-f879bac5917d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHx1c2ItYyUyMGh1YnxlbnwwfHx8fDE3NjI2NjM5ODd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "usb-c hub"
+    },
+    {
+      "id": "prod-6",
+      "description": "A comfortable and adjustable office chair.",
+      "imageUrl": "https://images.unsplash.com/photo-1681418659069-eef28d44aeab?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxvZmZpY2UlMjBjaGFpcnxlbnwwfHx8fDE3NjI2MjY0NzR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "office chair"
+    },
+    {
+      "id": "prod-7",
+      "description": "A large desk mat with a world map design.",
+      "imageUrl": "https://images.unsplash.com/photo-1702561667800-2c49b0182229?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxkZXNrJTIwbWF0fGVufDB8fHx8MTc2MjU4NzkwMnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "desk mat"
+    },
+    {
+      "id": "prod-8",
+      "description": "A 1080p webcam with a built-in microphone.",
+      "imageUrl": "https://images.unsplash.com/photo-1629429407756-446d66f5b24e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHx3ZWJjYW18ZW58MHx8fHwxNzYyNTc2MjA3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "webcam"
+    },
+    {
+      "id": "prod-9",
+      "description": "A sleek and powerful laptop.",
+      "imageUrl": "https://images.unsplash.com/photo-1484788984921-03950022c9ef?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxsYXB0b3B8ZW58MHx8fHwxNzYyNTc2MjA3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "laptop"
+    },
+    {
+      "id": "prod-10",
+      "description": "A portable SSD for fast data transfer.",
+      "imageUrl": "https://images.unsplash.com/photo-1720048170875-073f69599227?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwb3J0YWJsZSUyMHNzZHxlbnwwfHx8fDE3NjI2MzA5MzR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "portable ssd"
+    },
+    {
+      "id": "prod-11",
+      "description": "A smart speaker with voice assistant.",
+      "imageUrl": "https://images.unsplash.com/photo-1565499443358-6ffb1c759c3e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8c21hcnQlMjBzcGVha2VyfGVufDB8fHx8MTc2MjY2Mzk4N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "smart speaker"
+    },
+    {
+      "id": "prod-12",
+      "description": "A high-quality condenser microphone.",
+      "imageUrl": "https://images.unsplash.com/photo-1689771455000-7ca175aa03fe?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxjb25kZW5zZXIlMjBtaWNyb3Bob25lfGVufDB8fHx8MTc2MjY2Mzk4N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "condenser microphone"
+    }
+  ]
 }
