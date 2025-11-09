@@ -1,16 +1,17 @@
 'use client';
 
+import { useState } from 'react';
 import { useCart } from '@/hooks/use-cart';
-import type { Product } from '@/lib/types';
+import type { Product, CartItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Plus, Minus, X, Trash2 } from 'lucide-react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { useToast } from "@/hooks/use-toast"
+import { useToast } from "@/hooks/use-toast";
+import { Receipt } from './receipt';
 
 const ProductCard = ({ product }: { product: Product }) => {
   const { dispatch } = useCart();
@@ -38,6 +39,8 @@ const ProductCard = ({ product }: { product: Product }) => {
 const Cart = () => {
     const { state, dispatch } = useCart();
     const { toast } = useToast();
+    const [showReceipt, setShowReceipt] = useState(false);
+    const [receiptData, setReceiptData] = useState<{items: CartItem[], subtotal: number, tax: number, total: number} | null>(null);
 
     const subtotal = state.items.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
     const tax = subtotal * 0.08;
@@ -52,82 +55,95 @@ const Cart = () => {
             });
             return;
         }
-        // Here you would typically open a payment modal and process the transaction
-        toast({
-            title: "Checkout Successful",
-            description: `Total: $${total.toFixed(2)} has been charged.`,
-        });
-        dispatch({ type: 'CLEAR_CART' });
+        
+        setReceiptData({ items: state.items, subtotal, tax, total });
+        setShowReceipt(true);
     };
+    
+    const handleNewOrder = () => {
+        setShowReceipt(false);
+        setReceiptData(null);
+        dispatch({ type: 'CLEAR_CART' });
+    }
 
   return (
-    <Card className="flex flex-col h-full">
-      <CardHeader>
-        <CardTitle>Current Order</CardTitle>
-      </CardHeader>
-      <ScrollArea className="flex-grow">
-        <CardContent>
-          {state.items.length === 0 ? (
-            <p className="text-center text-muted-foreground py-12">Your cart is empty.</p>
-          ) : (
-            <div className="space-y-4">
-              {state.items.map(item => (
-                <div key={item.product.id} className="flex items-center gap-4">
-                  <div className="flex-1">
-                    <p className="font-medium">{item.product.name}</p>
-                    <p className="text-sm text-muted-foreground">${item.product.price.toFixed(2)}</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="h-6 w-6"
-                      onClick={() => dispatch({ type: 'UPDATE_QUANTITY', payload: { productId: item.product.id, quantity: item.quantity - 1 } })}
-                    >
-                      <Minus className="h-3 w-3" />
+    <>
+      <Card className="flex flex-col h-full">
+        <CardHeader>
+          <CardTitle>Current Order</CardTitle>
+        </CardHeader>
+        <ScrollArea className="flex-grow">
+          <CardContent>
+            {state.items.length === 0 ? (
+              <p className="text-center text-muted-foreground py-12">Your cart is empty.</p>
+            ) : (
+              <div className="space-y-4">
+                {state.items.map(item => (
+                  <div key={item.product.id} className="flex items-center gap-4">
+                    <div className="flex-1">
+                      <p className="font-medium">{item.product.name}</p>
+                      <p className="text-sm text-muted-foreground">${item.product.price.toFixed(2)}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="h-6 w-6"
+                        onClick={() => dispatch({ type: 'UPDATE_QUANTITY', payload: { productId: item.product.id, quantity: item.quantity - 1 } })}
+                      >
+                        <Minus className="h-3 w-3" />
+                      </Button>
+                      <span>{item.quantity}</span>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="h-6 w-6"
+                        onClick={() => dispatch({ type: 'UPDATE_QUANTITY', payload: { productId: item.product.id, quantity: item.quantity + 1 } })}
+                      >
+                        <Plus className="h-3 w-3" />
+                      </Button>
+                    </div>
+                    <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => dispatch({ type: 'REMOVE_ITEM', payload: item.product.id })}>
+                      <X className="h-4 w-4" />
                     </Button>
-                    <span>{item.quantity}</span>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="h-6 w-6"
-                      onClick={() => dispatch({ type: 'UPDATE_QUANTITY', payload: { productId: item.product.id, quantity: item.quantity + 1 } })}
-                    >
-                      <Plus className="h-3 w-3" />
-                    </Button>
                   </div>
-                  <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => dispatch({ type: 'REMOVE_ITEM', payload: item.product.id })}>
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
-              ))}
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </ScrollArea>
+        {state.items.length > 0 && (
+          <CardFooter className="flex-col !items-stretch gap-2 pt-4">
+            <Separator />
+            <div className="flex justify-between text-sm">
+              <span>Subtotal</span>
+              <span>${subtotal.toFixed(2)}</span>
             </div>
-          )}
-        </CardContent>
-      </ScrollArea>
-      {state.items.length > 0 && (
-        <CardFooter className="flex-col !items-stretch gap-2 pt-4">
-          <Separator />
-          <div className="flex justify-between text-sm">
-            <span>Subtotal</span>
-            <span>${subtotal.toFixed(2)}</span>
-          </div>
-          <div className="flex justify-between text-sm">
-            <span>Tax (8%)</span>
-            <span>${tax.toFixed(2)}</span>
-          </div>
-          <Separator />
-          <div className="flex justify-between font-semibold text-lg">
-            <span>Total</span>
-            <span>${total.toFixed(2)}</span>
-          </div>
-          <div className="flex gap-2 mt-4">
-            <Button variant="outline" className="w-full" onClick={() => dispatch({ type: 'CLEAR_CART' })}><Trash2 className="mr-2 h-4 w-4"/>Clear</Button>
-            <Button className="w-full bg-accent hover:bg-accent/90" onClick={handleCheckout}>Charge</Button>
-          </div>
-        </CardFooter>
+            <div className="flex justify-between text-sm">
+              <span>Tax (8%)</span>
+              <span>${tax.toFixed(2)}</span>
+            </div>
+            <Separator />
+            <div className="flex justify-between font-semibold text-lg">
+              <span>Total</span>
+              <span>${total.toFixed(2)}</span>
+            </div>
+            <div className="flex gap-2 mt-4">
+              <Button variant="outline" className="w-full" onClick={() => dispatch({ type: 'CLEAR_CART' })}><Trash2 className="mr-2 h-4 w-4"/>Clear</Button>
+              <Button className="w-full bg-accent hover:bg-accent/90" onClick={handleCheckout}>Charge</Button>
+            </div>
+          </CardFooter>
+        )}
+      </Card>
+      {receiptData && (
+        <Receipt 
+            isOpen={showReceipt} 
+            onClose={handleNewOrder}
+            onNewOrder={handleNewOrder}
+            {...receiptData} 
+        />
       )}
-    </Card>
+    </>
   );
 };
 
