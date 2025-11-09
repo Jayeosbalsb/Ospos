@@ -34,15 +34,15 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { MoreHorizontal, PlusCircle, AlertTriangle, Loader2 } from 'lucide-react';
 import type { Product } from '@/lib/types';
 import { detectInventoryAnomaly } from '@/ai/flows/inventory-anomaly-detection';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useInventory } from '@/hooks/use-inventory';
 
-export default function InventoryClient({ initialProducts }: { initialProducts: Product[] }) {
-  const [products, setProducts] = useState<Product[]>(initialProducts);
+export default function InventoryClient() {
+  const { products, addProduct } = useInventory();
   const [isAddProductDialogOpen, setAddProductDialogOpen] = useState(false);
   const [isAnomalyDialogOpen, setAnomalyDialogOpen] = useState(false);
   const [anomalyResult, setAnomalyResult] = useState<{isAnomaly: boolean, explanation: string} | null>(null);
@@ -51,6 +51,20 @@ export default function InventoryClient({ initialProducts }: { initialProducts: 
   const getProductImage = (productId: string) => {
     const img = PlaceHolderImages.find(p => p.id === productId);
     return img ? { url: img.imageUrl, hint: img.imageHint } : { url: 'https://picsum.photos/seed/placeholder/40/40', hint: 'product placeholder' };
+  }
+
+  const handleAddProduct = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const newProduct: Omit<Product, 'id'> = {
+        name: formData.get('name') as string,
+        price: Number(formData.get('price')),
+        stock: Number(formData.get('stock')),
+        sku: `SKU-${Date.now()}`,
+        category: 'Uncategorized'
+    };
+    addProduct(newProduct);
+    setAddProductDialogOpen(false);
   }
 
   const handleCheckAnomaly = async () => {
@@ -153,27 +167,29 @@ export default function InventoryClient({ initialProducts }: { initialProducts: 
       {/* Add Product Dialog */}
       <Dialog open={isAddProductDialogOpen} onOpenChange={setAddProductDialogOpen}>
         <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>Add New Product</DialogTitle>
-            <DialogDescription>Fill in the details for the new product.</DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="name" className="text-right">Name</Label>
-              <Input id="name" defaultValue="New Product" className="col-span-3" />
+          <form onSubmit={handleAddProduct}>
+            <DialogHeader>
+              <DialogTitle>Add New Product</DialogTitle>
+              <DialogDescription>Fill in the details for the new product.</DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="name" className="text-right">Name</Label>
+                <Input id="name" name="name" defaultValue="New Product" className="col-span-3" />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="price" className="text-right">Price</Label>
+                <Input id="price" name="price" type="number" defaultValue="0" className="col-span-3" />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="stock" className="text-right">Stock</Label>
+                <Input id="stock" name="stock" type="number" defaultValue="0" className="col-span-3" />
+              </div>
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="price" className="text-right">Price</Label>
-              <Input id="price" type="number" defaultValue="0" className="col-span-3" />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="stock" className="text-right">Stock</Label>
-              <Input id="stock" type="number" defaultValue="0" className="col-span-3" />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button type="submit">Save Product</Button>
-          </DialogFooter>
+            <DialogFooter>
+              <Button type="submit">Save Product</Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
       

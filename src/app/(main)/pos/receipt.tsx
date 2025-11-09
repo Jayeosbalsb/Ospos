@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import type { CartItem } from '@/lib/types';
+import type { CartItem, Discount } from '@/lib/types';
 import { Logo } from '@/components/logo';
 
 interface ReceiptProps {
@@ -21,9 +21,11 @@ interface ReceiptProps {
   tax: number;
   total: number;
   transactionId: string;
+  discount?: Discount;
+  discountAmount?: number;
 }
 
-export function Receipt({ isOpen, onClose, onNewOrder, items, subtotal, tax, total, transactionId }: ReceiptProps) {
+export function Receipt({ isOpen, onClose, onNewOrder, items, subtotal, tax, total, transactionId, discountAmount }: ReceiptProps) {
   
   const handlePrint = () => {
     // This is a placeholder for a real print function
@@ -61,6 +63,12 @@ export function Receipt({ isOpen, onClose, onNewOrder, items, subtotal, tax, tot
               <p>Subtotal</p>
               <p>${subtotal.toFixed(2)}</p>
             </div>
+            {discountAmount && discountAmount > 0 && (
+              <div className="flex justify-between">
+                <p>Discount</p>
+                <p className="text-green-600">-${discountAmount.toFixed(2)}</p>
+              </div>
+            )}
             <div className="flex justify-between">
               <p>Tax (8%)</p>
               <p>${tax.toFixed(2)}</p>

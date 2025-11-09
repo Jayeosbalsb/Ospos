@@ -1,5 +1,9 @@
-import 'server-only'
+'use client';
 import MainLayout from "./main-layout"
+import { CartProvider } from '@/hooks/use-cart';
+import { InventoryProvider } from '@/hooks/use-inventory.tsx';
+import { TransactionsProvider } from "@/hooks/use-transactions";
+import { products, transactions } from '@/lib/data';
 
 export default function AppLayout({
     children,
@@ -7,8 +11,14 @@ export default function AppLayout({
     children: React.ReactNode
 }) {
     return (
-        <MainLayout>
-            {children}
-        </MainLayout>
+        <TransactionsProvider initialTransactions={transactions}>
+            <InventoryProvider initialProducts={products}>
+                <CartProvider>
+                    <MainLayout>
+                        {children}
+                    </MainLayout>
+                </CartProvider>
+            </InventoryProvider>
+        </TransactionsProvider>
     )
 }

@@ -26,6 +26,8 @@ export type Transaction = {
   total: number;
   status: 'Completed' | 'Pending' | 'Cancelled';
   items: TransactionItem[];
+  discountCode?: string;
+  discountAmount?: number;
 };
 
 export type Customer = {

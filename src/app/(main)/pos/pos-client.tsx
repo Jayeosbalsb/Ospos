@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useCart } from '@/hooks/use-cart';
-import type { Product, CartItem, Transaction } from '@/lib/types';
+import type { Product, CartItem, Transaction, Discount } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
@@ -12,7 +12,16 @@ import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useToast } from "@/hooks/use-toast";
 import { Receipt } from './receipt';
-import { transactions as initialTransactions } from '@/lib/data';
+import { useInventory } from '@/hooks/use-inventory';
+import { useTransactions } from '@/hooks/use-transactions';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { discounts } from '@/lib/data';
 
 const ProductCard = ({ product, onAddToCart }: { product: Product, onAddToCart: (product: Product) => void }) => {
   const productImage = PlaceHolderImages.find(p => p.id === product.id);
@@ -27,6 +36,7 @@ const ProductCard = ({ product, onAddToCart }: { product: Product, onAddToCart: 
           className="object-cover"
           data-ai-hint={productImage?.imageHint || 'product photo'}
         />
+        {product.stock === 0 && <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-bold">OUT OF STOCK</div>}
       </div>
       <CardHeader className="p-4">
         <CardTitle className="text-base">{product.name}</CardTitle>
@@ -36,13 +46,30 @@ const ProductCard = ({ product, onAddToCart }: { product: Product, onAddToCart: 
   );
 };
 
-const Cart = ({ onCheckout }: { onCheckout: (receiptData: { items: CartItem[], subtotal: number, tax: number, total: number, transactionId: string }) => void }) => {
+const Cart = ({ onCheckout, selectedDiscount, onDiscountChange }: { onCheckout: (receiptData: { items: CartItem[], subtotal: number, tax: number, total: number, transactionId: string, discount?: Discount, discountAmount?: number }) => void, selectedDiscount: string, onDiscountChange: (discountId: string) => void }) => {
     const { state, dispatch } = useCart();
     const { toast } = useToast();
     
     const subtotal = state.items.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
     const tax = subtotal * 0.08;
-    const total = subtotal + tax;
+    
+    let total = subtotal + tax;
+    let discountAmount = 0;
+    let appliedDiscount: Discount | undefined = undefined;
+
+    if (selectedDiscount && state.items.length > 0) {
+      appliedDiscount = discounts.find(d => d.id === selectedDiscount);
+      if (appliedDiscount) {
+        if (appliedDiscount.type === 'fixed') {
+          discountAmount = appliedDiscount.value;
+          total -= discountAmount;
+        } else if (appliedDiscount.type === 'percentage') {
+          discountAmount = subtotal * (appliedDiscount.value / 100);
+          total -= discountAmount;
+        }
+      }
+    }
+
 
     const handleCheckout = () => {
         if (state.items.length === 0) {
@@ -59,7 +86,9 @@ const Cart = ({ onCheckout }: { onCheckout: (receiptData: { items: CartItem[], s
             subtotal, 
             tax, 
             total,
-            transactionId: `txn-${Date.now()}`
+            transactionId: `txn-${Date.now()}`,
+            discount: appliedDiscount,
+            discountAmount,
         });
     };
 
@@ -116,6 +145,22 @@ const Cart = ({ onCheckout }: { onCheckout: (receiptData: { items: CartItem[], s
               <span>${subtotal.toFixed(2)}</span>
             </div>
             <div className="flex justify-between text-sm">
+                <Select value={selectedDiscount} onValueChange={onDiscountChange}>
+                    <SelectTrigger className="h-auto p-0 border-0 bg-transparent text-sm w-fit">
+                        <SelectValue placeholder="Add Discount" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="none">No Discount</SelectItem>
+                        {discounts.filter(d => d.status === 'Active').map(discount => (
+                            <SelectItem key={discount.id} value={discount.id}>
+                                {discount.code} - {discount.type === 'fixed' ? `$${discount.value}` : `${discount.value}%`} off
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                {discountAmount > 0 && <span className="text-green-600">-${discountAmount.toFixed(2)}</span>}
+            </div>
+            <div className="flex justify-between text-sm">
               <span>Tax (8%)</span>
               <span>${tax.toFixed(2)}</span>
             </div>
@@ -134,19 +179,21 @@ const Cart = ({ onCheckout }: { onCheckout: (receiptData: { items: CartItem[], s
   );
 };
 
-export default function PosClient({ allProducts }: { allProducts: Product[] }) {
-  const [products, setProducts] = useState<Product[]>(allProducts);
-  const [transactions, setTransactions] = useState<Transaction[]>(initialTransactions);
+export default function PosClient() {
+  const { products, deductStock } = useInventory();
+  const { addTransaction } = useTransactions();
   const { dispatch } = useCart();
+  const { toast } = useToast();
 
   const [showReceipt, setShowReceipt] = useState(false);
-  const [receiptData, setReceiptData] = useState<{items: CartItem[], subtotal: number, tax: number, total: number, transactionId: string} | null>(null);
+  const [receiptData, setReceiptData] = useState<{items: CartItem[], subtotal: number, tax: number, total: number, transactionId: string, discount?: Discount, discountAmount?: number} | null>(null);
+  const [selectedDiscount, setSelectedDiscount] = useState('none');
 
   const handleAddToCart = (product: Product) => {
     if (product.stock > 0) {
       dispatch({ type: 'ADD_ITEM', payload: product });
     } else {
-        useToast().toast({
+        toast({
             title: "Out of Stock",
             description: `${product.name} is currently unavailable.`,
             variant: "destructive",
@@ -154,16 +201,11 @@ export default function PosClient({ allProducts }: { allProducts: Product[] }) {
     }
   }
 
-  const handleCheckout = (data: { items: CartItem[], subtotal: number, tax: number, total: number, transactionId: string }) => {
+  const handleCheckout = (data: { items: CartItem[], subtotal: number, tax: number, total: number, transactionId: string, discount?: Discount, discountAmount?: number }) => {
     // 1. Deduct stock
-    const newProducts = [...products];
     data.items.forEach(item => {
-      const productIndex = newProducts.findIndex(p => p.id === item.product.id);
-      if (productIndex !== -1) {
-        newProducts[productIndex].stock -= item.quantity;
-      }
+      deductStock(item.product.id, item.quantity);
     });
-    setProducts(newProducts);
 
     // 2. Create new transaction record
     const newTransaction: Transaction = {
@@ -172,9 +214,11 @@ export default function PosClient({ allProducts }: { allProducts: Product[] }) {
         customerName: 'Walk-in Customer', // Placeholder
         total: data.total,
         status: 'Completed',
-        items: data.items.map(i => ({ productId: i.product.id, quantity: i.quantity, price: i.product.price, name: i.product.name }))
+        items: data.items.map(i => ({ productId: i.product.id, quantity: i.quantity, price: i.product.price, name: i.product.name })),
+        discountCode: data.discount?.code,
+        discountAmount: data.discountAmount,
     }
-    setTransactions(prev => [...prev, newTransaction]);
+    addTransaction(newTransaction);
     
     // 3. Show receipt
     setReceiptData(data);
@@ -185,6 +229,11 @@ export default function PosClient({ allProducts }: { allProducts: Product[] }) {
       setShowReceipt(false);
       setReceiptData(null);
       dispatch({ type: 'CLEAR_CART' });
+      setSelectedDiscount('none');
+  }
+
+  const handleDiscountChange = (discountId: string) => {
+    setSelectedDiscount(discountId);
   }
 
   return (
@@ -207,7 +256,7 @@ export default function PosClient({ allProducts }: { allProducts: Product[] }) {
           </Card>
         </div>
         <div className="lg:col-span-1">
-          <Cart onCheckout={handleCheckout} />
+          <Cart onCheckout={handleCheckout} selectedDiscount={selectedDiscount} onDiscountChange={handleDiscountChange} />
         </div>
       </div>
       {receiptData && (

@@ -1,6 +1,7 @@
 import { TransactionsTable } from './components';
 
 export default function TransactionsPage() {
+
   return (
     <>
       <div className="flex items-center justify-between mb-6">
