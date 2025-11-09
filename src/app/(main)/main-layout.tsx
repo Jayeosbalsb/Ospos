@@ -99,7 +99,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
   return (
     <SidebarProvider>
       <Sidebar collapsible="icon" className="bg-sidebar text-sidebar-foreground">
-        <SidebarHeader className='p-4'>
+        <SidebarHeader className='p-4 flex items-center justify-center'>
             <Logo part="main" />
         </SidebarHeader>
         <SidebarContent>
@@ -113,7 +113,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                     className="data-[active=true]:bg-sidebar-accent"
                   >
                     <item.icon />
-                    <span>{item.label}</span>
+                    <span className="text-base">{item.label}</span>
                   </SidebarMenuButton>
                 </Link>
               </SidebarMenuItem>
