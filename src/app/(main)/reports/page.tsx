@@ -1,7 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Download } from 'lucide-react';
 import ReportsClient from './reports-client';
-import { salesData, categorySalesData } from '@/lib/data';
 
 export default function ReportsPage() {
   return (
@@ -15,7 +14,7 @@ export default function ReportsPage() {
           <Download className="mr-2 h-4 w-4" /> Download Reports
         </Button>
       </div>
-      <ReportsClient salesData={salesData} categoryData={categorySalesData} />
+      <ReportsClient />
     </>
   );
 }

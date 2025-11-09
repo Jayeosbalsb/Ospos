@@ -3,6 +3,9 @@
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, Pie, PieChart, Cell } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { useTransactions } from '@/hooks/use-transactions';
+import { useMemo } from 'react';
+import { categorySalesData as staticCategoryData } from '@/lib/data';
 
 const chartConfig = {
   total: {
@@ -15,7 +18,28 @@ const chartConfig = {
   storage: { label: "Storage", color: "hsl(var(--chart-5))" },
 };
 
-export default function ReportsClient({ salesData, categoryData }: { salesData: any[], categoryData: any[] }) {
+export default function ReportsClient() {
+  const { transactions } = useTransactions();
+
+  const salesData = useMemo(() => {
+    const monthlySales: { [key: string]: number } = {
+        'Jan': 0, 'Feb': 0, 'Mar': 0, 'Apr': 0, 'May': 0, 'Jun': 0, 
+        'Jul': 0, 'Aug': 0, 'Sep': 0, 'Oct': 0, 'Nov': 0, 'Dec': 0
+    };
+    
+    transactions.forEach(t => {
+        if(t.status === 'Completed') {
+            const month = new Date(t.date).toLocaleString('default', { month: 'short' });
+            monthlySales[month] = (monthlySales[month] || 0) + t.total;
+        }
+    });
+
+    return Object.entries(monthlySales).map(([name, total]) => ({ name, total }));
+  }, [transactions]);
+  
+  // Note: Category data remains static for this example as product categories aren't in transactions.
+  const categoryData = staticCategoryData;
+
   return (
     <div className="grid gap-6 md:grid-cols-2">
       <Card>
