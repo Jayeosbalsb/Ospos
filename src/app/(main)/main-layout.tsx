@@ -25,6 +25,7 @@ import {
   SidebarMenuButton,
   SidebarTrigger,
   SidebarInset,
+  SidebarHeader,
   useSidebar,
 } from "@/components/ui/sidebar"
 import {
@@ -59,7 +60,7 @@ const PageHeader = () => {
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 bg-primary px-4 text-primary-foreground sm:px-6">
       <div className="flex items-center gap-4">
-        {isMobile ? <SidebarTrigger /> : <Logo />}
+        {isMobile && <SidebarTrigger />}
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -97,6 +98,9 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
   return (
     <SidebarProvider>
       <Sidebar collapsible="icon" className="bg-sidebar text-sidebar-foreground">
+        <SidebarHeader className='p-4'>
+            <Logo />
+        </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
             {navItems.map((item) => (
