@@ -41,7 +41,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useInventory } from '@/hooks/use-inventory';
 
 export default function InventoryClient() {
-  const { products, addProduct } = useInventory();
+  const { products, addProduct, loading } = useInventory();
   const [isAddProductDialogOpen, setAddProductDialogOpen] = useState(false);
   const [isAnomalyDialogOpen, setAnomalyDialogOpen] = useState(false);
   const [anomalyResult, setAnomalyResult] = useState<{isAnomaly: boolean, explanation: string} | null>(null);
@@ -121,7 +121,14 @@ export default function InventoryClient() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {products.map((product) => {
+              {loading ? (
+                <TableRow>
+                    <TableCell colSpan={7} className="h-24 text-center">
+                        <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
+                        <p className="mt-2">Loading products...</p>
+                    </TableCell>
+                </TableRow>
+              ) : products.map((product) => {
                   const productImage = getProductImage(product.id);
                   return (
                     <TableRow key={product.id}>
