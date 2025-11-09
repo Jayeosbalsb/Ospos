@@ -1,150 +1,197 @@
 'use client';
 
+import Link from 'next/link';
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-  CardDescription,
 } from '@/components/ui/card';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
   Table,
   TableBody,
   TableCell,
-  TableHead,
-  TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
-import { customers } from '@/lib/data';
-import { DollarSign, Users, Package, History, Eye } from 'lucide-react';
 import { useTransactions } from '@/hooks/use-transactions';
 import { useInventory } from '@/hooks/use-inventory';
-import { Button } from '@/components/ui/button';
-import { useState } from 'react';
-import { Receipt } from '@/app/(main)/pos/receipt';
-import type { Transaction } from '@/lib/types';
+import { customers } from '@/lib/data';
+import { Boxes, ShoppingCart, Percent, BarChart, Users, Package, AlertTriangle, TrendingUp, DollarSign } from 'lucide-react';
+import { Bar, BarChart as RechartsBarChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 
 
-const ViewReceiptDialog = ({ transaction, onClose }: { transaction: Transaction, onClose: () => void }) => {
-  if (!transaction) return null;
+const navCardItems = [
+    { href: "/inventory", icon: Boxes, title: "Inventory", description: "Stock & products" },
+    { href: "/pos", icon: ShoppingCart, title: "POS System", description: "Point of Sale" },
+    { href: "/discounts", icon: Percent, title: "Discounts", description: "Manage promotions" },
+    { href: "/reports", icon: BarChart, title: "Reports", description: "Sales analytics" },
+];
 
-  const subtotal = transaction.items.reduce((acc, item) => acc + (item.price || 0) * item.quantity, 0);
-  
-  let total = transaction.total;
-  let tax;
-  if (transaction.discountAmount) {
-      tax = (subtotal - transaction.discountAmount) * 0.08;
-  } else {
-      tax = subtotal * 0.08;
-  }
-
-  const receiptItems = transaction.items.map(item => ({
-      product: {
-          id: item.productId,
-          name: item.name || 'Unknown Product',
-          price: item.price || 0,
-          category: '', stock: 0, sku: ''
-      },
-      quantity: item.quantity
-  }));
-
-  return (
-      <Receipt
-          isOpen={!!transaction}
-          onClose={onClose}
-          onNewOrder={onClose}
-          items={receiptItems}
-          subtotal={subtotal}
-          tax={tax}
-          total={total}
-          transactionId={transaction.id}
-          discountAmount={transaction.discountAmount}
-      />
-  )
+export function NavCards() {
+    return (
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {navCardItems.map(item => (
+                <Link href={item.href} key={item.title}>
+                    <Card className="hover:border-primary transition-colors">
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">{item.title}</CardTitle>
+                            <item.icon className="h-5 w-5 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-xs text-muted-foreground">{item.description}</p>
+                        </CardContent>
+                    </Card>
+                </Link>
+            ))}
+        </div>
+    );
 }
 
-const MetricCard = ({ title, value, icon: Icon, change, period }: { title: string, value: string, icon: React.ElementType, change?: string, period?: string }) => (
-  <Card>
-    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-      <CardTitle className="text-sm font-medium">{title}</CardTitle>
-      <Icon className="h-4 w-4 text-muted-foreground" />
-    </CardHeader>
-    <CardContent>
-      <div className="text-2xl font-bold">{value}</div>
-      {change && <p className="text-xs text-muted-foreground">{change} {period}</p>}
-    </CardContent>
-  </Card>
+
+const MetricCard = ({ title, value, icon: Icon, color }: { title: string, value: string, icon: React.ElementType, color: string }) => (
+    <Card className="relative overflow-hidden">
+        <div className={`absolute left-0 top-0 h-full w-1 ${color}`}></div>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 pl-4">
+            <CardTitle className="text-sm font-medium">{title}</CardTitle>
+            <Icon className="h-6 w-6 text-muted-foreground" />
+        </CardHeader>
+        <CardContent className="pl-4">
+            <div className="text-2xl font-bold">{value}</div>
+        </CardContent>
+    </Card>
 );
 
-export function DashboardCards() {
+export function MetricCards() {
   const { transactions } = useTransactions();
   const { products } = useInventory();
   
   const totalRevenue = transactions.reduce((acc, t) => t.status === 'Completed' ? acc + t.total : acc, 0);
-  const lowStockItems = products.filter(p => p.stock > 0 && p.stock < 10).length;
+  const todaysSales = transactions.filter(t => t.date === new Date().toISOString().split('T')[0]).reduce((acc, t) => acc + t.total, 0);
   const newCustomers = customers.length;
+  const totalProducts = products.length;
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(amount);
+  }
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-      <MetricCard title="Total Revenue" value={`$${totalRevenue.toLocaleString()}`} icon={DollarSign} change="+20.1% from last month" />
-      <MetricCard title="New Customers" value={`+${newCustomers}`} icon={Users} change="+180.1% from last month" />
-      <MetricCard title="Inventory Alerts" value={`${lowStockItems}`} icon={Package} change="Low stock items" />
-      <MetricCard title="All Transactions" value={transactions.length.toString()} icon={History} />
+    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <MetricCard title="Today's Sales" value={formatCurrency(todaysSales)} icon={DollarSign} color="bg-green-500" />
+      <MetricCard title="Customers" value={newCustomers.toString()} icon={Users} color="bg-blue-500" />
+      <MetricCard title="Products" value={totalProducts.toString()} icon={Package} color="bg-red-500" />
+      <MetricCard title="Total Revenue" value={formatCurrency(totalRevenue)} icon={TrendingUp} color="bg-yellow-500" />
     </div>
   );
 }
 
-export function RecentTransactions() {
-  const { transactions } = useTransactions();
-  const [viewingReceipt, setViewingReceipt] = useState<Transaction | null>(null);
+export function SalesOverview() {
+    const { transactions } = useTransactions();
+    const salesData = transactions.reduce((acc, t) => {
+        const day = new Date(t.date).toLocaleDateString('en-US', { weekday: 'short' });
+        acc[day] = (acc[day] || 0) + t.total;
+        return acc;
+    }, {} as Record<string, number>);
 
-  return (
-    <>
-        <Card>
-        <CardHeader>
-            <CardTitle>Recent Transactions</CardTitle>
-            <CardDescription>An overview of your most recent sales.</CardDescription>
-        </CardHeader>
-        <CardContent>
-            <Table>
-            <TableHeader>
-                <TableRow>
-                <TableHead>Customer</TableHead>
-                <TableHead className="hidden md:table-cell">Date</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-                <TableHead className="text-center">Receipt</TableHead>
-                </TableRow>
-            </TableHeader>
-            <TableBody>
-                {transactions.slice(0, 5).map((transaction) => (
-                <TableRow key={transaction.id}>
-                    <TableCell>
-                    <div className="font-medium">{transaction.customerName}</div>
-                    <div className="hidden text-sm text-muted-foreground md:inline">
-                        {customers.find(c => c.name === transaction.customerName)?.email}
+    const chartData = Object.entries(salesData).map(([name, sales]) => ({ name, sales }));
+    
+    if (chartData.length === 0) {
+        return (
+            <Card>
+                <CardHeader>
+                    <CardTitle>Sales Overview</CardTitle>
+                </CardHeader>
+                <CardContent className="h-[300px] flex items-center justify-center">
+                    <div className="text-center">
+                        <BarChart className="h-12 w-12 text-muted-foreground mx-auto" />
+                        <p className="mt-4 text-muted-foreground">Sales Chart Visualization</p>
+                        <p className="text-sm text-muted-foreground">No sales data for the last 7 days.</p>
                     </div>
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell">{transaction.date}</TableCell>
-                    <TableCell className="text-right">${transaction.total.toFixed(2)}</TableCell>
-                    <TableCell className="text-center">
-                        <Button variant="ghost" size="icon" onClick={() => setViewingReceipt(transaction)}>
-                            <Eye className="h-4 w-4" />
-                            <span className="sr-only">View Receipt</span>
-                        </Button>
-                    </TableCell>
-                </TableRow>
-                ))}
-            </TableBody>
-            </Table>
-        </CardContent>
+                </CardContent>
+            </Card>
+        )
+    }
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Sales Overview</CardTitle>
+            </CardHeader>
+            <CardContent className="h-[300px]">
+                <ResponsiveContainer width="100%" height="100%">
+                    <RechartsBarChart data={chartData}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                        <XAxis dataKey="name" />
+                        <YAxis />
+                        <Tooltip />
+                        <Bar dataKey="sales" fill="hsl(var(--primary))" />
+                    </RechartsBarChart>
+                </ResponsiveContainer>
+            </CardContent>
         </Card>
-        {viewingReceipt && (
-            <ViewReceiptDialog 
-                transaction={viewingReceipt}
-                onClose={() => setViewingReceipt(null)}
-            />
-        )}
-    </>
-  );
+    );
+}
+
+export function RecentActivities() {
+    const { transactions } = useTransactions();
+    const { products } = useInventory();
+    const lowStockProduct = products.find(p => p.stock < 10);
+
+    const activities = [
+        transactions.length > 0 && {
+            title: 'New sale completed',
+            details: `Transaction #${transactions[0].id.substring(0,5)} - 15 mins ago`
+        },
+        lowStockProduct && {
+            title: 'Low stock alert',
+            details: `Product "${lowStockProduct.name}" - 1 hour ago`
+        },
+        {
+            title: 'New discount created',
+            details: 'Summer Sale 15% - 2 hours ago'
+        },
+        {
+            title: 'Loyalty points redeemed',
+            details: 'Customer: John D. - 3 hours ago'
+        }
+    ].filter(Boolean);
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Recent Activities</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <Table>
+                    <TableBody>
+                        {activities.map((activity, index) => (
+                            <TableRow key={index} className={index < activities.length -1 ? 'border-b' : ''}>
+                                <TableCell className="p-3">
+                                    <div className="font-medium">{activity?.title}</div>
+                                    <div className="text-sm text-muted-foreground">{activity?.details}</div>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </CardContent>
+        </Card>
+    )
+}
+
+export function LowStockAlert() {
+    const { products } = useInventory();
+    const lowStockItems = products.filter(p => p.stock > 0 && p.stock < 10);
+
+    if (lowStockItems.length === 0) return null;
+
+    return (
+        <Alert className="bg-yellow-100 border-yellow-300 text-yellow-800">
+            <AlertTriangle className="h-4 w-4 !text-yellow-800" />
+            <AlertTitle>Low Stock Alert</AlertTitle>
+            <AlertDescription>
+                {lowStockItems.length} {lowStockItems.length > 1 ? 'items are' : 'item is'} running low on stock and need reordering.
+            </AlertDescription>
+        </Alert>
+    )
 }

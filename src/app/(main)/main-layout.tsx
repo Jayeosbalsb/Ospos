@@ -10,15 +10,6 @@ import {
 } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Input } from "@/components/ui/input"
-import {
   SidebarProvider,
   Sidebar,
   SidebarHeader,
@@ -39,9 +30,7 @@ import {
   Award,
   Percent,
   BarChart,
-  Search,
   LogOut,
-  Settings,
   User,
 } from "lucide-react"
 
@@ -49,51 +38,28 @@ import { Logo } from '@/components/logo'
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-  { href: "/pos", icon: ShoppingCart, label: "POS" },
   { href: "/inventory", icon: Boxes, label: "Inventory" },
-  { href: "/transactions", icon: History, label: "Transactions" },
-  { href: "/loyalty", icon: Award, label: "Loyalty" },
+  { href: "/pos", icon: ShoppingCart, label: "POS System" },
   { href: "/discounts", icon: Percent, label: "Discounts" },
+  { href: "/loyalty", icon: Award, label: "Loyalty Program" },
   { href: "/reports", icon: BarChart, label: "Reports" },
+  { href: "/transactions", icon: History, label: "Transactions" },
 ]
 
 const PageHeader = () => {
   const { isMobile } = useSidebar();
-  const pathname = usePathname();
-  const currentPage = navItems.find(item => item.href === pathname);
 
   return (
-    <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-card px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
-      {isMobile && <SidebarTrigger />}
-      <h1 className="text-lg font-semibold md:text-2xl">{currentPage?.label || "RetailFlow"}</h1>
-      <div className="relative ml-auto flex-1 md:grow-0">
-        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-        <Input
-          type="search"
-          placeholder="Search..."
-          className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[320px]"
-        />
+    <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 bg-primary px-4 text-primary-foreground sm:px-6">
+      <div className="flex items-center gap-4">
+        {isMobile ? <SidebarTrigger /> : <Logo />}
       </div>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="icon" className="overflow-hidden rounded-full">
-            <Avatar>
-              <AvatarImage src="https://picsum.photos/seed/avatar/40/40" alt="Avatar" data-ai-hint="manager avatar" />
-              <AvatarFallback>RF</AvatarFallback>
-            </Avatar>
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuLabel>My Account</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem><User className="mr-2" />Profile</DropdownMenuItem>
-          <DropdownMenuItem><Settings className="mr-2" />Settings</DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem asChild>
-            <Link href="/login"><LogOut className="mr-2" />Logout</Link>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <div className="flex items-center gap-4">
+        <span>Welcome, Admin User</span>
+        <Avatar>
+          <AvatarFallback className="bg-primary-foreground text-primary">AU</AvatarFallback>
+        </Avatar>
+      </div>
     </header>
   )
 }
@@ -103,13 +69,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <SidebarProvider>
-      <Sidebar>
-        <SidebarHeader>
-          <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
-            <Logo />
-            <span className="text-lg">RetailFlow</span>
-          </Link>
-        </SidebarHeader>
+      <Sidebar collapsible="icon" className="bg-sidebar text-sidebar-foreground">
         <SidebarContent>
           <SidebarMenu>
             {navItems.map((item) => (
@@ -118,6 +78,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                   <SidebarMenuButton
                     isActive={pathname === item.href}
                     tooltip={item.label}
+                    className="data-[active=true]:bg-sidebar-accent"
                   >
                     <item.icon />
                     <span>{item.label}</span>
@@ -127,18 +88,35 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
             ))}
           </SidebarMenu>
         </SidebarContent>
-        <SidebarFooter>
-          {/* Add footer content here if needed */}
+        <SidebarFooter className="mt-auto">
+           <SidebarMenu>
+              <SidebarMenuItem>
+                <Link href="#">
+                  <SidebarMenuButton tooltip="Edit Profile">
+                    <User />
+                    <span>Edit Profile</span>
+                  </SidebarMenuButton>
+                </Link>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                 <Link href="/login">
+                  <SidebarMenuButton tooltip="Logout">
+                    <LogOut />
+                    <span>Logout</span>
+                  </SidebarMenuButton>
+                 </Link>
+              </SidebarMenuItem>
+           </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
-      <SidebarInset>
-        <div className="flex flex-col">
-          <PageHeader />
+      <div className="flex flex-col w-full">
+        <PageHeader />
+        <SidebarInset>
           <main className="flex-1 p-4 sm:p-6">
             {children}
           </main>
-        </div>
-      </SidebarInset>
+        </SidebarInset>
+      </div>
     </SidebarProvider>
   )
 }
