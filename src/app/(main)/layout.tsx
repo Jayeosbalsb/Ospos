@@ -2,7 +2,7 @@
 import MainLayout from "./main-layout"
 import { CartProvider } from '@/hooks/use-cart';
 import { InventoryProvider } from '@/hooks/use-inventory.tsx';
-import { TransactionsProvider } from "@/hooks/use-transactions";
+import { TransactionsProvider } from "@/hooks/use-transactions.tsx";
 import { products, transactions } from '@/lib/data';
 
 export default function AppLayout({
