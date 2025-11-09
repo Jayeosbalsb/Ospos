@@ -56,6 +56,8 @@ export function TransactionsTable() {
         />
     )
   }
+  
+  const sortedTransactions = [...transactions].sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   return (
     <>
@@ -73,7 +75,7 @@ export function TransactionsTable() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {transactions.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map((transaction) => (
+              {sortedTransactions.map((transaction) => (
                 <TableRow key={transaction.id}>
                   <TableCell className="font-mono">{transaction.id}</TableCell>
                   <TableCell>{transaction.customerName}</TableCell>
