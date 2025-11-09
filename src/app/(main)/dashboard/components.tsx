@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { customers } from '@/lib/data';
-import { DollarSign, Users, Package, Activity, Eye } from 'lucide-react';
+import { DollarSign, Users, Package, History, Eye } from 'lucide-react';
 import { useTransactions } from '@/hooks/use-transactions';
 import { useInventory } from '@/hooks/use-inventory';
 import { Button } from '@/components/ui/button';
@@ -83,13 +83,14 @@ export function DashboardCards() {
   
   const totalRevenue = transactions.reduce((acc, t) => t.status === 'Completed' ? acc + t.total : acc, 0);
   const lowStockItems = products.filter(p => p.stock > 0 && p.stock < 10).length;
+  const newCustomers = customers.length;
 
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       <MetricCard title="Total Revenue" value={`$${totalRevenue.toLocaleString()}`} icon={DollarSign} change="+20.1% from last month" />
-      <MetricCard title="New Customers" value={`+${customers.length}`} icon={Users} change="+180.1% from last month" />
+      <MetricCard title="New Customers" value={`+${newCustomers}`} icon={Users} change="+180.1% from last month" />
       <MetricCard title="Inventory Alerts" value={`${lowStockItems}`} icon={Package} change="Low stock items" />
-      <MetricCard title="Active Now" value="+573" icon={Activity} change="+201 since last hour" />
+      <MetricCard title="All Transactions" value={transactions.length.toString()} icon={History} />
     </div>
   );
 }
