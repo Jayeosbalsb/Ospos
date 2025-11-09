@@ -19,12 +19,10 @@ import {
 import {
   SidebarProvider,
   Sidebar,
-  SidebarHeader,
   SidebarContent,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarFooter,
   SidebarTrigger,
   SidebarInset,
   useSidebar,
@@ -42,6 +40,7 @@ import {
 } from "lucide-react"
 
 import { Logo } from '@/components/logo'
+import { useUser } from '@/hooks/use-user'
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -55,6 +54,7 @@ const navItems = [
 
 const PageHeader = () => {
   const { isMobile } = useSidebar();
+  const { user } = useUser();
 
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 bg-primary px-4 text-primary-foreground sm:px-6">
@@ -64,9 +64,9 @@ const PageHeader = () => {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <div className="flex items-center gap-4 cursor-pointer">
-            <span>Welcome, Admin User</span>
+            <span>Welcome, {user.name}</span>
             <Avatar>
-              <AvatarFallback className="bg-primary-foreground text-primary">AU</AvatarFallback>
+              <AvatarFallback className="bg-primary-foreground text-primary">{user.name.charAt(0)}</AvatarFallback>
             </Avatar>
           </div>
         </DropdownMenuTrigger>
@@ -74,7 +74,7 @@ const PageHeader = () => {
           <DropdownMenuLabel>My Account</DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
-            <Link href="#">
+            <Link href="/profile">
               <User className="mr-2 h-4 w-4" />
               <span>Edit Profile</span>
             </Link>
