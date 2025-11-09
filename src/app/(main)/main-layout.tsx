@@ -39,6 +39,7 @@ import {
   BarChart,
   LogOut,
   User,
+  Loader2,
 } from "lucide-react"
 
 import { Logo } from '@/components/logo'
@@ -56,20 +57,21 @@ const navItems = [
 
 const PageHeader = () => {
   const { isMobile } = useSidebar();
-  const { user } = useUser();
+  const { user, loading } = useUser();
 
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 bg-primary px-4 text-primary-foreground sm:px-6">
       <div className="flex items-center gap-4">
         {isMobile && <SidebarTrigger />}
-        
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <div className="flex items-center gap-4 cursor-pointer">
-            <span>Welcome, {user.name}</span>
+            {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <span>Welcome, {user.name}</span>}
             <Avatar>
-              <AvatarFallback className="bg-primary-foreground text-primary">{user.name.charAt(0)}</AvatarFallback>
+              <AvatarFallback className="bg-primary-foreground text-primary">
+                {loading ? <Loader2 className="h-4 w-4 animate-spin"/> : user.name?.charAt(0)}
+              </AvatarFallback>
             </Avatar>
           </div>
         </DropdownMenuTrigger>

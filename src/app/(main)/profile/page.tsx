@@ -23,7 +23,9 @@ import {
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { useUser } from '@/hooks/use-user';
-import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { Loader2 } from 'lucide-react';
+
 
 const profileFormSchema = z.object({
   name: z.string().min(2, {
@@ -32,47 +34,69 @@ const profileFormSchema = z.object({
   email: z.string().email({
     message: 'Please enter a valid email address.',
   }),
-  password: z.string().min(6, {
-    message: 'Password must be at least 6 characters.',
-  }).or(z.literal('')),
-  confirmPassword: z.string().min(6, {
-    message: 'Password must be at least 6 characters.',
-  }).or(z.literal('')),
-}).refine(data => data.password === data.confirmPassword, {
-    message: "Passwords don't match",
-    path: ['confirmPassword'],
+  // Password validation is removed for now for simplicity
 });
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
 
 export default function ProfilePage() {
   const { toast } = useToast();
-  const { user, updateUser } = useUser();
-  const router = useRouter();
+  const { user, updateUser, loading } = useUser();
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
-    defaultValues: {
-      name: user.name || '',
-      email: user.email || '',
-      password: '',
-      confirmPassword: '',
-    },
+    values: {
+        name: user.name || '',
+        email: user.email || '',
+    }
   });
 
-  function onSubmit(data: ProfileFormValues) {
-    updateUser({ name: data.name, email: data.email });
-    
-    // In a real app, you'd also handle password updates securely.
-    // For this example, we'll just show a success message.
-    
-    toast({
-      title: 'Profile Updated',
-      description: 'Your profile information has been successfully updated.',
-    });
-    
-    // Optionally redirect the user
-    // router.push('/dashboard');
+  useEffect(() => {
+    // Reset the form with the latest user data once it's loaded
+    if (!loading) {
+      form.reset({
+        name: user.name,
+        email: user.email,
+      });
+    }
+  }, [user, loading, form]);
+
+  async function onSubmit(data: ProfileFormValues) {
+    try {
+        const response = await fetch('/api/user', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to update profile.');
+        }
+
+        // Update the user state in the context
+        updateUser({ name: data.name, email: data.email });
+        
+        toast({
+          title: 'Profile Updated',
+          description: 'Your profile information has been successfully saved to the database.',
+        });
+
+    } catch (error) {
+        console.error(error);
+        toast({
+            title: 'Update Failed',
+            description: 'Could not save your profile. Please try again.',
+            variant: 'destructive',
+        });
+    }
+  }
+
+  if (loading) {
+    return (
+        <div className="flex items-center justify-center h-full">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+    )
   }
 
   return (
@@ -86,7 +110,7 @@ export default function ProfilePage() {
       <Card className="max-w-2xl">
         <CardHeader>
           <CardTitle>Account Information</CardTitle>
-          <CardDescription>Update your name, email, and password.</CardDescription>
+          <CardDescription>Update your name and email. Password changes are currently disabled.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -117,33 +141,14 @@ export default function ProfilePage() {
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>New Password</FormLabel>
-                    <FormControl>
-                      <Input type="password" placeholder="Enter new password" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="confirmPassword"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Confirm New Password</FormLabel>
-                    <FormControl>
-                      <Input type="password" placeholder="Confirm new password" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit">Update Profile</Button>
+              <div className="space-y-2">
+                <Label>Password</Label>
+                <Input type="password" placeholder="Password updates are disabled" disabled />
+              </div>
+              <Button type="submit" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Update Profile
+              </Button>
             </form>
           </Form>
         </CardContent>
