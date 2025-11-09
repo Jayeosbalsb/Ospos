@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { products } from '@/lib/data';
-// import mysql from 'mysql2/promise';
+import mysql from 'mysql2/promise';
 
 // Example of how you would connect to your XAMPP MySQL database.
 // 1. Make sure your XAMPP server is running with Apache and MySQL started.
@@ -8,14 +8,14 @@ import { products } from '@/lib/data';
 // 3. Fill in your database connection details below.
 // 4. In a real application, these details should be in a .env.local file.
 
-/*
+
 const dbConfig = {
   host: 'localhost', // or '127.0.0.1'
   user: 'root',      // default user for XAMPP
   password: '',      // default password for XAMPP is empty
-  database: 'your_database_name' // IMPORTANT: Create a database in phpMyAdmin first
+  database: 'your_database_name' // IMPORTANT: CHANGE THIS TO YOUR ACTUAL DATABASE NAME
 };
-*/
+
 
 export async function GET(request: Request) {
   // --- DATABASE CONNECTION (START) ---
@@ -24,22 +24,22 @@ export async function GET(request: Request) {
 
   try {
     // UNCOMMENT THE FOLLOWING LINES TO CONNECT TO YOUR DATABASE
-    /*
+    
     const connection = await mysql.createConnection(dbConfig);
     const [rows] = await connection.execute('SELECT * FROM products'); // Assuming you have a 'products' table
     await connection.end();
     return NextResponse.json(rows);
-    */
+    
 
     // Returning mock data for now.
     // Replace this with your actual database call above.
-    return NextResponse.json(products);
+    // return NextResponse.json(products);
 
   } catch (error) {
     console.error('Database connection failed:', error);
     // In case of an error, return an appropriate response
     return NextResponse.json(
-      { message: "Internal Server Error" },
+      { message: "Internal Server Error - Could not connect to database." },
       { status: 500 }
     );
   }
